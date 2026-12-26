@@ -730,6 +730,14 @@
     </div>
   </div>
 
+  <!-- Cloud Sync Live Banner -->
+  <div id="cloudSyncBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2" aria-live="polite">
+    <div id="cloudSyncBannerInner" class="px-4 py-2 rounded-full shadow-lg text-sm font-semibold flex items-center gap-2 bg-emerald-600 text-white border border-white/20">
+      <span id="cloudSyncBannerIcon" class="inline-flex items-center justify-center"></span>
+      <span id="cloudSyncBannerText">✓ 已同步至發票本</span>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1461,11 +1469,51 @@
         }).join('');
       }
 
-      async function pullFromGoogleDrive(silent = false) {
+      let syncBannerTimer = null;
+      let lastAutoPullAt = 0;
+
+      function showSyncBanner(text, mode = 'success', autoHideMs = 2600) {
+        const banner = document.getElementById('cloudSyncBanner');
+        const inner = document.getElementById('cloudSyncBannerInner');
+        const iconEl = document.getElementById('cloudSyncBannerIcon');
+        const textEl = document.getElementById('cloudSyncBannerText');
+        if (!banner || !inner || !textEl) return;
+        clearTimeout(syncBannerTimer);
+        if (mode === 'syncing') {
+          inner.className = 'px-4 py-2 rounded-full shadow-lg text-sm font-semibold flex items-center gap-2 bg-sky-600 text-white border border-white/20';
+          iconEl.innerHTML = '<span class="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin inline-block"></span>';
+        } else if (mode === 'error') {
+          inner.className = 'px-4 py-2 rounded-full shadow-lg text-sm font-semibold flex items-center gap-2 bg-rose-600 text-white border border-white/20';
+          iconEl.textContent = '!';
+        } else {
+          inner.className = 'px-4 py-2 rounded-full shadow-lg text-sm font-semibold flex items-center gap-2 bg-emerald-600 text-white border border-white/20';
+          iconEl.textContent = '✓';
+        }
+        textEl.textContent = text;
+        banner.classList.remove('opacity-0', '-translate-y-2');
+        banner.classList.add('opacity-100', 'translate-y-0');
+        if (autoHideMs > 0) {
+          syncBannerTimer = setTimeout(() => {
+            banner.classList.remove('opacity-100', 'translate-y-0');
+            banner.classList.add('opacity-0', '-translate-y-2');
+          }, autoHideMs);
+        }
+      }
+
+      function hideSyncBanner() {
+        const banner = document.getElementById('cloudSyncBanner');
+        if (!banner) return;
+        clearTimeout(syncBannerTimer);
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }
+
+      async function pullFromGoogleDrive(silent = false, fromResume = false) {
         if (!state.cloud.connected) return;
         state.cloud.syncing = true;
         updateCloudUI();
         try {
+          const prevSnapshot = JSON.stringify(state.records);
           const fileId = state.cloud.fileId || await findCloudFileId();
           if (!fileId) {
             state.cloud.syncing = false;
@@ -1478,7 +1526,17 @@
           const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
             headers: { Authorization: `Bearer ${state.cloud.accessToken}` }
           });
-          if (!res.ok) throw new Error('下載雲端檔案失敗 (' + res.status + ')');
+          if (!res.ok) {
+            if (res.status === 401 && fromResume) {
+              clearCloudToken();
+              state.cloud.connected = false;
+              state.cloud.accessToken = '';
+              updateCloudUI();
+              tryAutoReconnectOnOpen();
+              return;
+            }
+            throw new Error('下載雲端檔案失敗 (' + res.status + ')');
+          }
           const data = await res.json();
           const cloudRecords = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
           if (!state.cloud.dirty) {
@@ -1496,11 +1554,19 @@
             data.clients.forEach((c) => upsertClient(c.taxId, c.title, c.contactPerson, true));
             saveClients();
           }
+          const changed = JSON.stringify(state.records) !== prevSnapshot;
           render();
           state.cloud.lastSyncTime = nowTimeStr();
-          if (!silent) showToast(`已從雲端載入並合併 ${cloudRecords.length} 筆紀錄`);
+          lastAutoPullAt = Date.now();
+          if (!silent) {
+            showToast(`已從雲端載入並合併 ${cloudRecords.length} 筆紀錄`);
+          } else if (fromResume && changed) {
+            showSyncBanner('已自動更新最新發票資料', 'success', 2600);
+          }
         } catch (err) {
-          showToast('雲端載入失敗：' + (err.message || '請重新登入授權'), 'error');
+          if (!fromResume) {
+            showToast('雲端載入失敗：' + (err.message || '請重新登入授權'), 'error');
+          }
         } finally {
           state.cloud.syncing = false;
           updateCloudUI();
@@ -1511,6 +1577,7 @@
         if (!state.cloud.connected) return;
         state.cloud.syncing = true;
         updateCloudUI();
+        showSyncBanner('同步上傳中…', 'syncing', 0);
         try {
           const payload = buildCloudPayload();
 
@@ -1545,9 +1612,12 @@
           if (!uploadRes.ok) throw new Error('上傳雲端資料失敗 (' + uploadRes.status + ')');
           state.cloud.dirty = false;
           state.cloud.lastSyncTime = nowTimeStr();
+          lastAutoPullAt = Date.now();
           listCloudPeriodFiles();
+          showSyncBanner('已同步至發票本', 'success', 2600);
           if (!silent) showToast(`已同步至「發票本」：${state.cloud.fileName}`);
         } catch (err) {
+          hideSyncBanner();
           showToast('雲端同步失敗：' + (err.message || '請確認授權狀態'), 'error');
         } finally {
           state.cloud.syncing = false;
@@ -3256,10 +3326,21 @@
       refreshClientDatalists();
       renderPeriodSelector();
       initEvents();
+      function autoPullOnResume() {
+        if (!state.cloud.connected || state.cloud.syncing || state.cloud.dirty) return;
+        if (Date.now() - lastAutoPullAt < 5000) return;
+        pullFromGoogleDrive(true, true);
+      }
+
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           flushCloudSyncOnClose();
+        } else if (document.visibilityState === 'visible') {
+          autoPullOnResume();
         }
+      });
+      window.addEventListener('focus', () => {
+        autoPullOnResume();
       });
       window.addEventListener('pagehide', flushCloudSyncOnClose);
       window.addEventListener('beforeunload', (e) => {
