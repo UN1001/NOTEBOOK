@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>方格紙筆記本（Google 雲端直連版）</title>
+  <title>方格紙筆記本（Google 雲端雙月分檔版）</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -97,7 +97,7 @@
 
   <!-- 頂部導覽與 Google 雲端操作列 -->
   <header class="h-14 bg-white border-b border-slate-200 px-2.5 sm:px-3 flex items-center justify-between gap-2 shrink-0 z-30">
-    <!-- 左側：側邊欄切換、標題與狀態 -->
+    <!-- 左側：側邊欄切換、標題與目前雙月檔期 -->
     <div class="flex items-center gap-2 min-w-0">
       <button id="btn-toggle-sidebar" class="tool-btn" title="展開或收合頁面清單" aria-label="切換頁面清單">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -119,7 +119,10 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-xs sm:text-sm font-bold text-slate-800 truncate">方格紙筆記本</h1>
-            <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 shrink-0">Google 雲端版</span>
+            <button id="btn-open-archive-header" class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shrink-0 transition" title="點擊切換或閱覽歷史雙月檔案">
+              <span id="header-archive-label">載入中...</span>
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
           </div>
           <p id="current-page-subtitle" class="text-[11px] text-slate-500 truncate">方格頁 1</p>
         </div>
@@ -136,7 +139,7 @@
 
     <!-- 右側：Google 雲端同步、匯入照片／PDF、匯出 PNG、縮放與設定 -->
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-      <!-- Google 雲端登入／按鍵式上傳同步 -->
+      <!-- Google 雲端登入／手動上傳同步 -->
       <button id="btn-gdrive-sync" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm" title="登入 Google 帳號並手動同步筆記至 Google 雲端硬碟">
         <svg id="gdrive-sync-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
@@ -144,8 +147,8 @@
         <span id="gdrive-sync-label">登入 Google 雲端</span>
       </button>
 
-      <!-- 從 Google 雲端讀取最新筆記 -->
-      <button id="btn-gdrive-pull" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200" title="從 Google 雲端硬碟重新讀取最新筆記" aria-label="從雲端讀取">
+      <!-- 從 Google 雲端讀取目前檔案最新版本 -->
+      <button id="btn-gdrive-pull" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200" title="從 Google 雲端硬碟重新讀取目前檔案的最新進度" aria-label="從雲端讀取">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="23 4 23 10 17 10"></polyline>
           <polyline points="1 20 1 14 7 14"></polyline>
@@ -191,7 +194,7 @@
       </button>
 
       <!-- 雲端設定與本機備份按鈕 -->
-      <button id="btn-open-settings" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition border border-slate-200" title="Google 雲端設定與本機備份檔" aria-label="雲端設定">
+      <button id="btn-open-settings" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition border border-slate-200" title="Google 雲端設定、雙月分檔與本機備份檔" aria-label="雲端設定">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -362,7 +365,22 @@
   <!-- 主工作區：左側頁面側邊欄 + 右側無限方格畫布 -->
   <div class="flex flex-1 min-h-0 relative overflow-hidden">
     <!-- 左側頁面管理側邊欄 -->
-    <aside id="sidebar" class="w-60 bg-slate-50 border-r border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-20 absolute md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
+    <aside id="sidebar" class="w-64 bg-slate-50 border-r border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-20 absolute md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
+      <!-- 目前雙月檔案冊區塊 -->
+      <div class="p-2.5 border-b border-slate-200 bg-blue-50/60">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-blue-600 uppercase tracking-wide flex items-center gap-1">
+              <span id="sidebar-archive-status">雙月雲端冊</span>
+            </div>
+            <div id="sidebar-archive-name" class="text-xs font-bold text-slate-800 truncate mt-0.5">載入中...</div>
+          </div>
+          <button id="btn-open-archive-sidebar" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold shrink-0 shadow-xs transition">
+            歷史檔案
+          </button>
+        </div>
+      </div>
+
       <div class="p-3 border-b border-slate-200 flex items-center justify-between bg-white">
         <span class="text-xs font-bold text-slate-700">筆記頁面清單</span>
         <button id="btn-add-page" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">
@@ -380,7 +398,7 @@
 
       <div class="p-2.5 border-t border-slate-200 bg-white text-[11px] text-slate-500 flex items-center justify-between">
         <span id="page-count-label">共 1 頁</span>
-        <span id="last-sync-label" class="text-slate-400 truncate max-w-[135px]">尚未同步雲端</span>
+        <span id="last-sync-label" class="text-slate-400 truncate max-w-[140px]">尚未同步雲端</span>
       </div>
     </aside>
 
@@ -451,17 +469,101 @@
     </div>
   </div>
 
-  <!-- Google 雲端設定與本機備份 Modal -->
-  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-blue-50/70">
-        <h3 class="text-base font-bold text-slate-800">Google 雲端同步設定</h3>
-        <button id="btn-close-settings" class="p-1 rounded-lg hover:bg-blue-100 text-slate-600 transition" aria-label="關閉">
+  <!-- 雲端雙月歷史檔案切換 Modal -->
+  <div id="archive-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-blue-50/70 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">雲端檔案冊（雙月自動分檔）</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">存放路徑：電腦 / 我的電腦 / work Folder / WORK / 筆記本</p>
+        </div>
+        <button id="btn-close-archive" class="p-1 rounded-lg hover:bg-blue-100 text-slate-600 transition" aria-label="關閉">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
 
-      <div class="p-5 space-y-4 text-xs text-slate-700">
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+        <!-- 目前狀態與快速切換本期 -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] text-slate-500">目前開啟的雲端檔案</div>
+            <div id="archive-modal-current" class="font-bold text-slate-800 truncate mt-0.5"></div>
+          </div>
+          <button id="btn-switch-current-period" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shrink-0 transition">
+            回到本期新檔
+          </button>
+        </div>
+
+        <!-- 雲端檔案清單標題與重整 -->
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-bold text-slate-700">Google 雲端硬碟中的所有筆記冊</span>
+          <button id="btn-refresh-archive-list" class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>重新整理</span>
+          </button>
+        </div>
+
+        <!-- 檔案清單容器 -->
+        <div id="archive-file-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google 雲端設定與本機備份 Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Google 雲端與同步設定</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">管理自動下載、關閉上傳、雙月分檔與離線備份</p>
+        </div>
+        <button id="btn-close-settings" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600 transition" aria-label="關閉">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs text-slate-700 max-h-[78vh] overflow-y-auto">
+        <!-- Google Client ID 輸入框（置頂，方便一鍵貼上） -->
+        <div class="space-y-1.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+          <label for="input-google-client-id" class="block font-bold text-slate-800">Google OAuth 用戶端 ID (Client ID)</label>
+          <input id="input-google-client-id" type="text" placeholder="貼上你的 ...apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs text-slate-800">
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            貼上後按下方「儲存設定」，本裝置瀏覽器會永久記住，以後直接上傳新版 <code class="bg-white px-1 rounded border border-amber-200">index.html</code> 也不用再改程式碼！
+          </p>
+        </div>
+
+        <!-- 雙月自動分檔開關 -->
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-blue-50/70 border border-blue-200 cursor-pointer">
+          <input id="checkbox-auto-bimonthly" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 rounded cursor-pointer">
+          <div class="space-y-0.5">
+            <div class="font-bold text-slate-800">每兩個月自動開啟新檔案（雙月分檔）</div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              每逢 1、3、5、7、9、11 月 1 日自動建立新檔（例如 <code class="bg-white px-1 rounded border border-blue-100">GridNotebook_2027_01-02.json</code>），所有檔案皆自動存於你指定的 <strong>電腦 / 我的電腦 / work Folder / WORK / 筆記本</strong> 資料夾內。
+            </div>
+          </div>
+        </label>
+
+        <!-- 自動下載與自動上傳開關 -->
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="checkbox-auto-pull" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+            <span class="font-bold text-slate-800">開啟筆記本時，自動從雲端下載最新紀錄</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="checkbox-auto-push" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+            <span class="font-bold text-slate-800">編輯後與關閉／切換網頁時，自動上傳至雲端</span>
+          </label>
+        </div>
+
+        <!-- 指定雲端資料夾 ID 或網址（選填） -->
+        <div class="space-y-1.5">
+          <label for="input-gdrive-folder-id" class="block font-bold text-slate-700">指定雲端「筆記本」資料夾網址或 ID（選填）</label>
+          <input id="input-gdrive-folder-id" type="text" placeholder="留空會自動搜尋 work Folder / WORK / 筆記本" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs text-slate-800">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            預設會自動搜尋 <code class="bg-slate-100 px-1 rounded">work Folder / WORK / 筆記本</code>；若要 100% 鎖定特定資料夾，可直接貼上該資料夾的 Google 雲端網址。
+          </p>
+        </div>
+
         <!-- 目前網址提示（供貼到 Google Cloud 白名單） -->
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
@@ -469,15 +571,6 @@
             <button id="btn-copy-origin" class="text-blue-600 hover:text-blue-700 font-semibold">複製網址</button>
           </div>
           <code id="current-origin-display" class="block text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 break-all"></code>
-        </div>
-
-        <!-- Google Client ID 輸入框 -->
-        <div class="space-y-1.5">
-          <label for="input-google-client-id" class="block font-bold text-slate-700">Google OAuth 用戶端 ID (Client ID)</label>
-          <input id="input-google-client-id" type="text" placeholder="例如：1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs text-slate-800">
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            將申請好的用戶端 ID 貼在這裡並儲存（或直接寫進程式碼頂部的 <code class="bg-slate-100 px-1 rounded">DEFAULT_GOOGLE_CLIENT_ID</code>，所有裝置打開就會自動帶入）。
-          </p>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1">
@@ -560,18 +653,76 @@
       'use strict';
 
       // =========================================================================
-      // 【重要設定】把你在 Google Cloud 申請到的「OAuth 用戶端 ID」貼在下方引號中
-      // 例如：const DEFAULT_GOOGLE_CLIENT_ID = '1234567890-abc.apps.googleusercontent.com';
-      // 貼好並上傳到 GitHub 後，你的 iPad、手機、電腦一打開就能直接登入同步！
+      // 本檔案可直接上傳至 GitHub 覆蓋 index.html。
+      // 上傳後打開網頁，點右上角「登入 Google 雲端」即可在設定視窗貼上用戶端 ID！
       // =========================================================================
-      const DEFAULT_GOOGLE_CLIENT_ID = '147286415011-stjlhcnnic373shsiip8rgqd9eocbkfu.apps.googleusercontent.com';
-      const GDRIVE_FILE_NAME = 'GridNotebook_CloudData.json';
-      const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const DEFAULT_GOOGLE_CLIENT_ID = '';
+      const DEFAULT_GDRIVE_FOLDER_ID = '';
+      const TARGET_FOLDER_PATH = ['work Folder', 'WORK', '筆記本'];
+      const TARGET_FOLDER_DISPLAY = '電腦 / 我的電腦 / work Folder / WORK / 筆記本';
+      const LEGACY_GDRIVE_FILE_NAME = 'GridNotebook_CloudData.json';
+      const GDRIVE_FILE_PREFIX = 'GridNotebook_';
+      // 使用完整 Drive 權限，才能讀寫你手動在「電腦 / 我的電腦」建立的資料夾
+      const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
 
       // 設定 PDF.js Worker
       if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
           'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      // ==================== 0. 雙月自動分檔日期工具 ====================
+      function getBiMonthlyPeriodInfo(date = new Date()) {
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const startM = Math.floor((month - 1) / 2) * 2 + 1;
+        const endM = startM + 1;
+        const pad = (n) => String(n).padStart(2, '0');
+        const key = `${year}_${pad(startM)}-${pad(endM)}`;
+        return {
+          year,
+          startM,
+          endM,
+          key,
+          fileName: `${GDRIVE_FILE_PREFIX}${key}.json`,
+          label: `${year}年${startM}-${endM}月`
+        };
+      }
+
+      function parseBiMonthlyKeyFromFileName(fileName) {
+        const m = String(fileName || '').match(/^GridNotebook_(\d{4})_(\d{2})-(\d{2})\.json$/);
+        if (!m) return null;
+        return {
+          key: `${m[1]}_${m[2]}-${m[3]}`,
+          year: Number(m[1]),
+          startM: Number(m[2]),
+          endM: Number(m[3]),
+          label: `${m[1]}年${Number(m[2])}-${Number(m[3])}月`
+        };
+      }
+
+      function formatCloudFileDisplayName(fileName) {
+        if (!fileName) return getBiMonthlyPeriodInfo().label;
+        if (fileName === LEGACY_GDRIVE_FILE_NAME) return '舊版主檔 (CloudData)';
+        const parsed = parseBiMonthlyKeyFromFileName(fileName);
+        if (parsed) return parsed.label;
+        return fileName.replace(/^GridNotebook_/, '').replace(/\.json$/i, '');
+      }
+
+      function formatFileSize(bytes) {
+        const n = Number(bytes);
+        if (!n || isNaN(n)) return '';
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatDateTimeShort(isoOrTs) {
+        if (!isoOrTs) return '';
+        const d = new Date(isoOrTs);
+        if (isNaN(d.getTime())) return '';
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
 
       // ==================== 1. 本機 IndexedDB 防當機儲存引擎 ====================
@@ -702,15 +853,26 @@
       let mediaResizeStart = { x: 0, y: 0, width: 0, height: 0, aspect: 1, anchorX: 0, anchorY: 0 };
       let pinchStart = { dist: 10, zoom: 1, midX: 0, midY: 0, panX: 0, panY: 0 };
 
-      // Google 雲端同步狀態
+      // Google 雲端同步與雙月分檔狀態
+      let autoBiMonthlyEnabled = localStorage.getItem('grid_notebook_auto_bimonthly') !== 'false';
+      let autoPullOnOpen = localStorage.getItem('grid_notebook_auto_pull') !== 'false';
+      let autoPushOnClose = localStorage.getItem('grid_notebook_auto_push') !== 'false';
+      let activeCloudFileName = autoBiMonthlyEnabled ? getBiMonthlyPeriodInfo().fileName : LEGACY_GDRIVE_FILE_NAME;
       let googleClientId = (DEFAULT_GOOGLE_CLIENT_ID || '').trim() || localStorage.getItem('grid_notebook_google_client_id') || '';
-      let googleAccessToken = null;
-      let googleTokenExpiresAt = 0;
+      let googleDriveCustomFolderId = (DEFAULT_GDRIVE_FOLDER_ID || '').trim() || localStorage.getItem('grid_notebook_folder_id') || '';
+      let googleAccessToken = localStorage.getItem('grid_notebook_access_token') || null;
+      let googleTokenExpiresAt = Number(localStorage.getItem('grid_notebook_token_expires_at') || 0);
+      if (!googleAccessToken || Date.now() >= googleTokenExpiresAt - 30000) {
+        googleAccessToken = null;
+        googleTokenExpiresAt = 0;
+      }
       let googleDriveFileId = null;
+      let googleDriveFolderId = null;
       let isSyncingCloud = false;
       let hasUnsyncedChanges = false;
       let lastSyncAt = null;
       let saveDebounceTimer = null;
+      let autoCloudSyncTimer = null;
 
       // ==================== 3. DOM 元素 ====================
       const viewport = document.getElementById('canvas-viewport');
@@ -737,6 +899,15 @@
       const currentPageSubtitle = document.getElementById('current-page-subtitle');
       const btnResetZoom = document.getElementById('btn-reset-zoom');
 
+      const headerArchiveLabel = document.getElementById('header-archive-label');
+      const sidebarArchiveStatus = document.getElementById('sidebar-archive-status');
+      const sidebarArchiveName = document.getElementById('sidebar-archive-name');
+
+      const archiveModal = document.getElementById('archive-modal');
+      const archiveModalCurrent = document.getElementById('archive-modal-current');
+      const archiveFileListEl = document.getElementById('archive-file-list');
+      const btnSwitchCurrentPeriod = document.getElementById('btn-switch-current-period');
+
       const dbStatusText = document.getElementById('db-status-text');
       const dbStatusTextMobile = document.getElementById('db-status-text-mobile');
       const cloudStatusMobile = document.getElementById('cloud-status-mobile');
@@ -747,6 +918,10 @@
       const btnGdriveSignout = document.getElementById('btn-gdrive-signout');
 
       const settingsModal = document.getElementById('settings-modal');
+      const checkboxAutoBiMonthly = document.getElementById('checkbox-auto-bimonthly');
+      const checkboxAutoPull = document.getElementById('checkbox-auto-pull');
+      const checkboxAutoPush = document.getElementById('checkbox-auto-push');
+      const inputGdriveFolderId = document.getElementById('input-gdrive-folder-id');
       const currentOriginDisplay = document.getElementById('current-origin-display');
       const inputGoogleClientId = document.getElementById('input-google-client-id');
 
@@ -800,7 +975,30 @@
         return Boolean(googleAccessToken && Date.now() < googleTokenExpiresAt - 30000);
       }
 
+      function updateArchiveLabelsUI() {
+        const curPeriod = getBiMonthlyPeriodInfo();
+        const displayName = formatCloudFileDisplayName(activeCloudFileName);
+        const isCurrentPeriod = activeCloudFileName === curPeriod.fileName;
+
+        headerArchiveLabel.textContent = displayName;
+        sidebarArchiveName.textContent = displayName;
+
+        if (isCurrentPeriod) {
+          sidebarArchiveStatus.textContent = '雙月雲端冊（本期）';
+          sidebarArchiveStatus.className = 'text-[10px] font-bold text-blue-600 uppercase tracking-wide flex items-center gap-1';
+        } else {
+          sidebarArchiveStatus.textContent = '歷史檔案（閱覽／編輯中）';
+          sidebarArchiveStatus.className = 'text-[10px] font-bold text-amber-600 uppercase tracking-wide flex items-center gap-1';
+        }
+
+        archiveModalCurrent.textContent = `${displayName}（${activeCloudFileName}）`;
+        btnSwitchCurrentPeriod.textContent = `回到本期（${curPeriod.label}）`;
+        btnSwitchCurrentPeriod.classList.toggle('hidden', isCurrentPeriod);
+      }
+
       function updateStatusUI(localSavedTs = null) {
+        updateArchiveLabelsUI();
+
         if (localSavedTs) {
           const text = `本機防當機已存檔 ${formatClock(localSavedTs)}`;
           dbStatusText.textContent = text;
@@ -890,7 +1088,7 @@
         });
       }
 
-      function openConfirmModal(title, desc) {
+      function openConfirmModal(title, desc, okText = '確定', okColorClass = 'bg-rose-600 hover:bg-rose-700') {
         return new Promise((resolve) => {
           const modal = document.getElementById('confirm-modal');
           const titleEl = document.getElementById('confirm-modal-title');
@@ -900,6 +1098,8 @@
 
           titleEl.textContent = title;
           descEl.textContent = desc;
+          btnOk.textContent = okText;
+          btnOk.className = `px-4 py-2 rounded-xl ${okColorClass} text-white text-xs font-semibold transition`;
           modal.classList.remove('hidden');
 
           const cleanup = (val) => {
@@ -933,12 +1133,44 @@
         pdfProgressModal.classList.add('hidden');
       }
 
-      // ==================== 5. Google 雲端硬碟 API 直接同步模組 ====================
+      // ==================== 5. Google 雲端硬碟 API 直接同步與歷史分檔模組 ====================
+      function extractFolderId(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+        const match = text.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) return match[1];
+        return text;
+      }
+
+      function saveGoogleTokenToStorage(token, expiresAt) {
+        try {
+          localStorage.setItem('grid_notebook_access_token', token);
+          localStorage.setItem('grid_notebook_token_expires_at', String(expiresAt));
+          localStorage.setItem('grid_notebook_has_logged_in', 'true');
+        } catch (_) {}
+      }
+
+      function clearGoogleTokenFromStorage() {
+        googleAccessToken = null;
+        googleTokenExpiresAt = 0;
+        try {
+          localStorage.removeItem('grid_notebook_access_token');
+          localStorage.removeItem('grid_notebook_token_expires_at');
+        } catch (_) {}
+      }
+
       function openSettingsModal() {
         currentOriginDisplay.textContent = window.location.origin || '(本機檔案)';
         inputGoogleClientId.value = googleClientId;
+        inputGdriveFolderId.value = googleDriveCustomFolderId;
+        checkboxAutoBiMonthly.checked = autoBiMonthlyEnabled;
+        checkboxAutoPull.checked = autoPullOnOpen;
+        checkboxAutoPush.checked = autoPushOnClose;
         updateStatusUI();
         settingsModal.classList.remove('hidden');
+        if (!googleClientId) {
+          setTimeout(() => inputGoogleClientId.focus(), 60);
+        }
       }
 
       function closeSettingsModal() {
@@ -969,6 +1201,7 @@
                 googleAccessToken = resp.access_token;
                 const expiresInSec = Number(resp.expires_in) || 3500;
                 googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
+                saveGoogleTokenToStorage(googleAccessToken, googleTokenExpiresAt);
                 updateStatusUI();
                 resolve(googleAccessToken);
               },
@@ -988,14 +1221,93 @@
         return await requestGoogleAccessToken('');
       }
 
-      async function findCloudBackupFile(token) {
-        const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
-        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive&orderBy=modifiedTime desc`;
+      async function fetchDriveFolderMeta(token, folderId) {
+        const res = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name,parents`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (res.status === 401) {
+          clearGoogleTokenFromStorage();
+          throw new Error('Google 授權已過期，請重新點擊登入');
+        }
+        if (!res.ok) return null;
+        return await res.json();
+      }
+
+      async function checkFolderAncestorsMatch(token, folderMeta, expectedAncestorsBottomUp) {
+        let current = folderMeta;
+        for (const expectedName of expectedAncestorsBottomUp) {
+          const parentIds = Array.isArray(current?.parents) ? current.parents : [];
+          if (parentIds.length === 0) return false;
+          let matchedParent = null;
+          for (const pid of parentIds) {
+            const pMeta = await fetchDriveFolderMeta(token, pid);
+            if (pMeta && String(pMeta.name || '').trim().toLowerCase() === expectedName.trim().toLowerCase()) {
+              matchedParent = pMeta;
+              break;
+            }
+          }
+          if (!matchedParent) return false;
+          current = matchedParent;
+        }
+        return true;
+      }
+
+      async function ensureCloudNotebookFolder(token) {
+        const customId = extractFolderId(googleDriveCustomFolderId);
+        if (customId) {
+          googleDriveFolderId = customId;
+          return customId;
+        }
+        if (googleDriveFolderId) return googleDriveFolderId;
+
+        const targetName = TARGET_FOLDER_PATH[TARGET_FOLDER_PATH.length - 1];
+        const safeName = String(targetName).replace(/'/g, "\\'");
+        const q = encodeURIComponent(
+          `mimeType='application/vnd.google-apps.folder' and name='${safeName}' and trashed=false`
+        );
+        const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,parents)&spaces=drive&pageSize=50`;
+        const searchRes = await fetch(searchUrl, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (searchRes.status === 401) {
+          clearGoogleTokenFromStorage();
+          throw new Error('Google 授權已過期，請重新點擊登入');
+        }
+        if (!searchRes.ok) {
+          const text = await searchRes.text();
+          throw new Error(`搜尋資料夾「${targetName}」失敗 (${searchRes.status}): ${text}`);
+        }
+
+        const searchData = await searchRes.json();
+        const candidates = Array.isArray(searchData.files) ? searchData.files : [];
+        const expectedAncestors = TARGET_FOLDER_PATH.slice(0, -1).reverse(); // ['WORK', 'work Folder']
+
+        for (const folder of candidates) {
+          const matched = await checkFolderAncestorsMatch(token, folder, expectedAncestors);
+          if (matched) {
+            googleDriveFolderId = folder.id;
+            return folder.id;
+          }
+        }
+
+        if (candidates.length === 1) {
+          googleDriveFolderId = candidates[0].id;
+          return candidates[0].id;
+        }
+
+        throw new Error(`找不到「${TARGET_FOLDER_DISPLAY}」資料夾，請確認資料夾名稱或在設定(⚙️)貼上資料夾網址`);
+      }
+
+      async function findCloudBackupFile(token, fileName = activeCloudFileName, preferredFolderId = null) {
+        const safeName = String(fileName).replace(/'/g, "\\'");
+        const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
+        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size,parents)&spaces=drive&orderBy=modifiedTime desc`;
         const res = await fetch(url, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.status === 401) {
-          googleAccessToken = null;
+          clearGoogleTokenFromStorage();
           throw new Error('Google 授權已過期，請重新點擊登入');
         }
         if (!res.ok) {
@@ -1003,7 +1315,31 @@
           throw new Error(`搜尋雲端檔案失敗 (${res.status}): ${text}`);
         }
         const data = await res.json();
-        return (data.files && data.files.length > 0) ? data.files[0] : null;
+        const files = data.files || [];
+        if (files.length === 0) return null;
+        if (preferredFolderId) {
+          const inFolder = files.find((f) => Array.isArray(f.parents) && f.parents.includes(preferredFolderId));
+          if (inFolder) return inFolder;
+        }
+        return files[0];
+      }
+
+      async function listAllCloudNotebookFiles(token) {
+        const q = encodeURIComponent(`name contains '${GDRIVE_FILE_PREFIX}' and mimeType='application/json' and trashed=false`);
+        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size)&spaces=drive&orderBy=name desc&pageSize=100`;
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.status === 401) {
+          clearGoogleTokenFromStorage();
+          throw new Error('Google 授權已過期，請重新點擊登入');
+        }
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`讀取雲端檔案清單失敗 (${res.status}): ${text}`);
+        }
+        const data = await res.json();
+        return Array.isArray(data.files) ? data.files : [];
       }
 
       async function buildBackupPayload() {
@@ -1017,99 +1353,89 @@
               url = await idbGetMedia(m.mediaId);
               if (url) registerMediaDataUrl(m.mediaId, url);
             }
-            if (url) mediaBundle[m.mediaId] = url;
+            if (url) {
+              mediaBundle[m.mediaId] = url;
+            }
           }
         }
         return {
-          app: 'GridNotebookCloud',
-          version: 2,
+          version: 3,
           exportedAt: Date.now(),
+          cloudFileName: activeCloudFileName,
           currentPageId,
           pages,
           media: mediaBundle
         };
       }
 
-      function normalizeImportedPage(raw, idx = 0) {
-        if (!raw || typeof raw !== 'object') return null;
-        let els = Array.isArray(raw.elements) ? raw.elements : [];
-        if (els.length === 0 && typeof raw.elementsJson === 'string') {
-          try { els = JSON.parse(raw.elementsJson); } catch (_) { els = []; }
-        }
-        let media = Array.isArray(raw.mediaItems) ? raw.mediaItems : [];
-        if (media.length === 0 && typeof raw.mediaItemsJson === 'string') {
-          try { media = JSON.parse(raw.mediaItemsJson); } catch (_) { media = []; }
-        }
-        return {
-          id: raw.id || generateId(),
-          title: raw.title || `方格頁 ${idx + 1}`,
-          order: typeof raw.order === 'number' ? raw.order : idx,
-          gridModeIndex: typeof raw.gridModeIndex === 'number' ? raw.gridModeIndex : 1,
-          elements: Array.isArray(els) ? els : [],
-          mediaItems: Array.isArray(media) ? media : [],
-          updatedAt: raw.updatedAt || Date.now()
-        };
-      }
-
-      async function applyBackupPayload(parsed) {
-        let rawPages = [];
-        if (parsed && Array.isArray(parsed.pages)) rawPages = parsed.pages;
-        else if (Array.isArray(parsed)) rawPages = parsed;
-        if (rawPages.length === 0) {
-          throw new Error('檔案中沒有有效的筆記頁面');
+      async function applyBackupPayload(parsed, targetFileName = null, targetFileId = null) {
+        if (!parsed || !Array.isArray(parsed.pages) || parsed.pages.length === 0) {
+          throw new Error('備份檔案格式不正確或內容為空');
         }
 
-        if (parsed.media && typeof parsed.media === 'object') {
-          for (const [mid, dataUrl] of Object.entries(parsed.media)) {
-            if (mid && typeof dataUrl === 'string') {
-              await saveMediaLocally(mid, dataUrl);
-            }
+        const mediaMap = parsed.media || {};
+        for (const [mediaId, dataUrl] of Object.entries(mediaMap)) {
+          if (mediaId && typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
+            await saveMediaLocally(mediaId, dataUrl);
           }
         }
 
-        const restoredPages = rawPages
-          .map((p, idx) => normalizeImportedPage(p, idx))
-          .filter(Boolean);
+        pages = parsed.pages.map((p, idx) => ({
+          id: p.id || generateId(),
+          title: p.title || `方格頁 ${idx + 1}`,
+          order: typeof p.order === 'number' ? p.order : idx,
+          gridModeIndex: typeof p.gridModeIndex === 'number' ? p.gridModeIndex : 1,
+          elements: Array.isArray(p.elements) ? p.elements : [],
+          mediaItems: Array.isArray(p.mediaItems) ? p.mediaItems : [],
+          updatedAt: p.updatedAt || Date.now()
+        }));
 
-        for (const p of restoredPages) {
-          for (const m of p.mediaItems) {
-            if (m && m.dataUrl) {
-              const mid = m.mediaId || m.id || generateId();
-              m.mediaId = mid;
-              await saveMediaLocally(mid, m.dataUrl);
-              delete m.dataUrl;
-            }
-          }
-        }
+        if (targetFileName) activeCloudFileName = targetFileName;
+        if (targetFileId !== null) googleDriveFileId = targetFileId;
 
-        pages = restoredPages;
-        const targetId = pages.some((p) => p.id === parsed.currentPageId) ? parsed.currentPageId : pages[0].id;
         hasUnsyncedChanges = false;
         lastSyncAt = Date.now();
-        switchPage(targetId);
+
+        const targetPageId = pages.some((p) => p.id === parsed.currentPageId)
+          ? parsed.currentPageId
+          : pages[0].id;
+        switchPage(targetPageId);
         await persistStateToIndexedDB(false);
       }
 
-      async function uploadToGoogleDrive() {
+      async function uploadToGoogleDrive(options = {}) {
+        const { silent = false, isExiting = false } = options;
         if (isSyncingCloud) return;
+        if (!googleClientId) {
+          if (!silent) {
+            openSettingsModal();
+            showToast('請先填入 Google OAuth 用戶端 ID，再進行雲端同步', 3600);
+          }
+          return;
+        }
+        if (silent && !isGoogleSignedIn()) return;
+
         isSyncingCloud = true;
         updateStatusUI();
 
         try {
           const token = await ensureValidGoogleToken();
-          showToast('正在打包並上傳至你的 Google 雲端硬碟...');
+          const targetName = activeCloudFileName;
+          if (!silent) showToast(`正在同步至「${TARGET_FOLDER_PATH[TARGET_FOLDER_PATH.length - 1]}」資料夾...`);
 
-          if (!googleDriveFileId) {
-            const existing = await findCloudBackupFile(token);
-            if (existing) googleDriveFileId = existing.id;
-          }
+          const folderId = await ensureCloudNotebookFolder(token);
+          const existing = await findCloudBackupFile(token, targetName, folderId);
+          googleDriveFileId = existing ? existing.id : null;
 
           const payload = await buildBackupPayload();
           const jsonStr = JSON.stringify(payload);
           const metadata = {
-            name: GDRIVE_FILE_NAME,
+            name: targetName,
             mimeType: 'application/json'
           };
+          if (!googleDriveFileId) {
+            metadata.parents = [folderId];
+          }
 
           const boundary = '-------GridNotebookBoundary' + Date.now();
           const bodyParts = [
@@ -1121,21 +1447,39 @@
           ];
           const multipartBlob = new Blob(bodyParts, { type: `multipart/related; boundary=${boundary}` });
 
-          const uploadUrl = googleDriveFileId
-            ? `https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=multipart&fields=id,modifiedTime`
-            : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`;
+          let uploadUrl = `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`;
+          if (googleDriveFileId) {
+            const params = new URLSearchParams({
+              uploadType: 'multipart',
+              fields: 'id,modifiedTime'
+            });
+            const oldParents = Array.isArray(existing?.parents) ? existing.parents : [];
+            if (!oldParents.includes(folderId)) {
+              params.set('addParents', folderId);
+              if (oldParents.length > 0) {
+                params.set('removeParents', oldParents.join(','));
+              }
+            }
+            uploadUrl = `https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?${params.toString()}`;
+          }
 
-          const res = await fetch(uploadUrl, {
+          const fetchOptions = {
             method: googleDriveFileId ? 'PATCH' : 'POST',
             headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': `multipart/related; boundary=${boundary}`
             },
             body: multipartBlob
-          });
+          };
+          if (isExiting && multipartBlob.size < 60000) {
+            fetchOptions.keepalive = true;
+          }
+
+          const res = await fetch(uploadUrl, fetchOptions);
 
           if (res.status === 401) {
-            googleAccessToken = null;
+            clearGoogleTokenFromStorage();
+            googleDriveFolderId = null;
             throw new Error('Google 登入已過期，請再點一次重新登入');
           }
           if (!res.ok) {
@@ -1147,25 +1491,36 @@
           googleDriveFileId = result.id;
           hasUnsyncedChanges = false;
           lastSyncAt = Date.now();
+          await idbPutMeta('activeCloudFileName', activeCloudFileName);
           await idbPutMeta('hasUnsyncedChanges', false);
           await idbPutMeta('lastSyncAt', lastSyncAt);
-          showToast(`已成功同步至 Google 雲端！（共 ${pages.length} 頁）`, 3200);
+          if (!silent) {
+            showToast(`已同步至「WORK / 筆記本」（共 ${pages.length} 頁）`, 3200);
+          }
         } catch (err) {
           console.error('Google 雲端上傳失敗:', err);
-          showToast(err.message || '同步失敗，請檢查設定', 3800);
+          if (!silent) showToast(err.message || '同步失敗，請檢查設定', 3800);
         } finally {
           isSyncingCloud = false;
           updateStatusUI();
         }
       }
 
-      async function downloadFromGoogleDrive(confirmIfDirty = true) {
+      async function downloadFromGoogleDrive(confirmIfDirty = true, specificFileName = null, specificFileId = null, options = {}) {
+        const { silent = false } = options;
         if (isSyncingCloud) return;
+        if (!googleClientId) {
+          if (!silent) {
+            openSettingsModal();
+            showToast('請先填入 Google OAuth 用戶端 ID，再讀取雲端檔案', 3600);
+          }
+          return;
+        }
 
         if (confirmIfDirty && hasUnsyncedChanges) {
           const ok = await openConfirmModal(
-            '從 Google 雲端讀取筆記',
-            '你目前有尚未上傳的修改，從雲端讀取將會覆蓋本機目前的畫面。確定要繼續讀取雲端版本嗎？'
+            '切換／讀取雲端檔案',
+            '你目前有尚未同步到雲端的修改，讀取雲端檔案將會覆蓋目前的本機畫面。確定要繼續嗎？'
           );
           if (!ok) return;
         }
@@ -1175,31 +1530,220 @@
 
         try {
           const token = await ensureValidGoogleToken();
-          showToast('正在從 Google 雲端硬碟讀取最新筆記...');
+          const targetName = specificFileName || activeCloudFileName;
+          if (!silent) showToast(`正在讀取「${formatCloudFileDisplayName(targetName)}」...`);
 
-          const file = await findCloudBackupFile(token);
-          if (!file) {
-            showToast('你的 Google 雲端尚無舊紀錄，畫完後按「同步至雲端」即可建立！', 3600);
-            return;
+          let folderId = null;
+          try {
+            folderId = await ensureCloudNotebookFolder(token);
+          } catch (_) {}
+
+          let fileId = specificFileId;
+          if (!fileId) {
+            const file = await findCloudBackupFile(token, targetName, folderId);
+            if (!file) {
+              if (!silent) {
+                showToast(`雲端尚無「${formatCloudFileDisplayName(targetName)}」，畫完後會自動建立！`, 3600);
+              }
+              return;
+            }
+            fileId = file.id;
           }
 
-          googleDriveFileId = file.id;
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
             headers: { Authorization: `Bearer ${token}` }
           });
+          if (res.status === 401) {
+            clearGoogleTokenFromStorage();
+            throw new Error('Google 授權已過期，請重新點擊登入');
+          }
           if (!res.ok) {
             throw new Error(`下載雲端檔案失敗 (${res.status})`);
           }
 
           const parsed = await res.json();
-          await applyBackupPayload(parsed);
-          showToast(`已從 Google 雲端載入最新筆記！（共 ${pages.length} 頁）`, 3200);
+          await applyBackupPayload(parsed, targetName, fileId);
+          showToast(`已從雲端載入「${formatCloudFileDisplayName(targetName)}」（共 ${pages.length} 頁）`, 3000);
         } catch (err) {
           console.error('Google 雲端讀取失敗:', err);
-          showToast(err.message || '讀取雲端筆記失敗', 3800);
+          if (!silent) showToast(err.message || '讀取雲端筆記失敗', 3800);
         } finally {
           isSyncingCloud = false;
           updateStatusUI();
+        }
+      }
+
+      async function switchToCurrentBiMonthlyArchive() {
+        const curPeriod = getBiMonthlyPeriodInfo();
+        if (hasUnsyncedChanges) {
+          const ok = await openConfirmModal(
+            `切換至本期檔案（${curPeriod.label}）`,
+            `你目前所在的「${formatCloudFileDisplayName(activeCloudFileName)}」尚有未同步的修改。直接切換會略過這些未同步修改，確定要切換到「${curPeriod.label}」嗎？`
+          );
+          if (!ok) return;
+        }
+
+        activeCloudFileName = curPeriod.fileName;
+        googleDriveFileId = null;
+
+        if (isGoogleSignedIn()) {
+          try {
+            const folderId = await ensureCloudNotebookFolder(googleAccessToken).catch(() => null);
+            const existing = await findCloudBackupFile(googleAccessToken, curPeriod.fileName, folderId);
+            if (existing) {
+              closeArchiveModal();
+              await downloadFromGoogleDrive(false, existing.name, existing.id);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        pages = [createDefaultPage('方格頁 1')];
+        hasUnsyncedChanges = false;
+        lastSyncAt = null;
+        switchPage(pages[0].id);
+        await persistStateToIndexedDB(false);
+        closeArchiveModal();
+        showToast(`已開啟本期全新筆記冊：${curPeriod.label}`, 3200);
+      }
+
+      async function refreshArchiveModalList() {
+        updateArchiveLabelsUI();
+        if (!isGoogleSignedIn()) {
+          archiveFileListEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-center space-y-2">
+              <div class="font-bold">請先登入 Google 雲端帳號</div>
+              <div class="text-[11px] text-amber-700">登入後即可自動列出你 Google 雲端硬碟裡的所有雙月筆記檔案與舊版檔案。</div>
+              <button id="btn-archive-login-now" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition">立即登入 Google 雲端</button>
+            </div>
+          `;
+          const loginBtn = document.getElementById('btn-archive-login-now');
+          if (loginBtn) {
+            loginBtn.addEventListener('click', async () => {
+              if (!googleClientId) {
+                closeArchiveModal();
+                openSettingsModal();
+                showToast('請先填入 Google OAuth 用戶端 ID', 3600);
+                return;
+              }
+              try {
+                const token = await requestGoogleAccessToken('consent');
+                await ensureCloudNotebookFolder(token);
+                await refreshArchiveModalList();
+              } catch (err) {
+                showToast(err.message || '登入失敗');
+              }
+            });
+          }
+          return;
+        }
+
+        archiveFileListEl.innerHTML = `<div class="py-6 text-center text-slate-400 font-medium">正在讀取 Google 雲端檔案清單...</div>`;
+        try {
+          const files = await listAllCloudNotebookFiles(googleAccessToken);
+          if (files.length === 0) {
+            archiveFileListEl.innerHTML = `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-center">
+                目前 Google 雲端硬碟尚無任何筆記檔案，畫完後按右上角「同步至雲端」即會自動建立本期檔案。
+              </div>
+            `;
+            return;
+          }
+
+          const curPeriod = getBiMonthlyPeriodInfo();
+          archiveFileListEl.innerHTML = '';
+
+          for (const f of files) {
+            const isActive = f.name === activeCloudFileName;
+            const isCurPeriod = f.name === curPeriod.fileName;
+            const displayName = formatCloudFileDisplayName(f.name);
+            const modTime = formatDateTimeShort(f.modifiedTime);
+            const sizeText = formatFileSize(f.size);
+
+            const itemEl = document.createElement('div');
+            itemEl.className = `flex items-center justify-between gap-2 p-3 rounded-xl border transition ${
+              isActive
+                ? 'bg-blue-50 border-blue-300'
+                : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50'
+            }`;
+
+            itemEl.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-800">${escapeHtml(displayName)}</span>
+                  ${isCurPeriod ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">本期</span>' : '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">歷史檔</span>'}
+                  ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">目前開啟中</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 truncate mt-1">
+                  ${escapeHtml(f.name)}${modTime ? ` · 更新於 ${modTime}` : ''}${sizeText ? ` · ${sizeText}` : ''}
+                </div>
+              </div>
+              <button class="btn-open-cloud-file px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
+                isActive
+                  ? 'bg-white border border-blue-300 text-blue-700 hover:bg-blue-100'
+                  : 'bg-slate-800 hover:bg-slate-900 text-white'
+              }">
+                ${isActive ? '重新載入' : '開啟閱覽'}
+              </button>
+            `;
+
+            itemEl.querySelector('.btn-open-cloud-file').addEventListener('click', async () => {
+              closeArchiveModal();
+              await downloadFromGoogleDrive(true, f.name, f.id);
+            });
+
+            archiveFileListEl.appendChild(itemEl);
+          }
+        } catch (err) {
+          archiveFileListEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-center">
+              ${escapeHtml(err.message || '讀取清單失敗')}
+            </div>
+          `;
+        }
+      }
+
+      function openArchiveModal() {
+        archiveModal.classList.remove('hidden');
+        refreshArchiveModalList();
+      }
+
+      function closeArchiveModal() {
+        archiveModal.classList.add('hidden');
+      }
+
+      async function checkBiMonthlyAutoRollover() {
+        if (!autoBiMonthlyEnabled) return;
+        const curPeriod = getBiMonthlyPeriodInfo();
+        if (activeCloudFileName === curPeriod.fileName) return;
+
+        const oldParsed = parseBiMonthlyKeyFromFileName(activeCloudFileName);
+        const shouldPromptNewPeriod =
+          (oldParsed && oldParsed.key < curPeriod.key) ||
+          activeCloudFileName === LEGACY_GDRIVE_FILE_NAME;
+
+        if (!shouldPromptNewPeriod) return;
+
+        const oldLabel = formatCloudFileDisplayName(activeCloudFileName);
+        const desc = hasUnsyncedChanges
+          ? `目前已進入新的雙月週期「${curPeriod.label}」，但上一期（${oldLabel}）尚有未同步到雲端的修改。建議先按「取消」把上一期同步至雲端，再從「歷史檔案」切換至本期新檔。`
+          : `目前已進入新的雙月週期「${curPeriod.label}」！上一期（${oldLabel}）已完整保留在雲端，隨時可從「歷史檔案」翻閱。要現在自動開啟「${curPeriod.label}」新檔案嗎？`;
+
+        const ok = await openConfirmModal(
+          `開啟新雙月檔案（${curPeriod.label}）`,
+          desc,
+          '開啟新檔案',
+          'bg-blue-600 hover:bg-blue-700'
+        );
+        if (ok) {
+          activeCloudFileName = curPeriod.fileName;
+          googleDriveFileId = null;
+          pages = [createDefaultPage('方格頁 1')];
+          hasUnsyncedChanges = false;
+          lastSyncAt = null;
+          switchPage(pages[0].id);
+          await persistStateToIndexedDB(false);
+          showToast(`已自動建立新雙月檔案：${curPeriod.label}`, 3400);
         }
       }
 
@@ -1910,7 +2454,6 @@
         if (e.target !== canvas) return;
         closeEraserPopover();
 
-        // 電腦版：滑鼠滾輪中鍵按下 或 按住空白鍵+左鍵 直接平移
         if (e.button === 1 || (isSpacePressed && e.button === 0)) {
           e.preventDefault();
           viewport.setPointerCapture(e.pointerId);
@@ -1925,7 +2468,6 @@
         viewport.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
 
-        // 雙指觸控防誤觸
         if (activePointers.size >= 2) {
           if (isDrawing) {
             const wasPartialEraser = activeElement && activeElement.type === 'eraser';
@@ -2319,7 +2861,8 @@
         setActiveTool('select');
         scheduleRender(true, false);
         await persistStateToIndexedDB(true);
-        showToast(`已匯入 ${files.length} 張照片，完成後請記得按「同步至雲端」`);
+        scheduleLocalAutoSave();
+        showToast(`已匯入 ${files.length} 張照片`);
       });
 
       document.getElementById('input-pdf').addEventListener('change', async (e) => {
@@ -2418,10 +2961,11 @@
           setActiveTool('select');
           scheduleRender(true, true);
           await persistStateToIndexedDB(true);
+          scheduleLocalAutoSave();
 
           setTimeout(() => {
             hidePdfProgress();
-            showToast(`已匯入 PDF 共 ${totalPages} 頁，完成後按「同步至雲端」即可跨裝置存取`);
+            showToast(`已匯入 PDF 共 ${totalPages} 頁`);
           }, 380);
         } catch (err) {
           console.error('PDF 匯入失敗:', err);
@@ -2508,7 +3052,7 @@
         try {
           const payload = await buildBackupPayload();
           const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-          const filename = `方格紙筆記本_${formatBackupFileDate()}.json`;
+          const filename = `方格紙筆記本_${formatCloudFileDisplayName(activeCloudFileName)}_${formatBackupFileDate()}.json`;
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -2564,15 +3108,119 @@
         return page;
       }
 
+      function renderPageList() {
+        pageListEl.innerHTML = '';
+        pageCountLabel.textContent = `共 ${pages.length} 頁`;
+
+        pages.forEach((p, idx) => {
+          const isCurrent = p.id === currentPageId;
+          const item = document.createElement('div');
+          item.className = `group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer transition ${
+            isCurrent
+              ? 'bg-blue-50 border-blue-300 text-blue-800 shadow-xs'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+          }`;
+
+          const strokeCount = Array.isArray(p.elements) ? p.elements.filter((el) => el.type !== 'eraser').length : 0;
+          const mediaCount = Array.isArray(p.mediaItems) ? p.mediaItems.length : 0;
+
+          item.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold truncate">${escapeHtml(p.title || `方格頁 ${idx + 1}`)}</div>
+              <div class="text-[10px] ${isCurrent ? 'text-blue-600' : 'text-slate-400'} mt-0.5">
+                ${strokeCount} 筆跡${mediaCount > 0 ? ` · ${mediaCount} 底圖` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0 opacity-80 group-hover:opacity-100">
+              <button class="btn-rename-page p-1 rounded-lg hover:bg-blue-100 text-slate-500 hover:text-blue-700 transition" title="重新命名">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button class="btn-delete-page p-1 rounded-lg hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition" title="刪除頁面">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          `;
+
+          item.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-rename-page') || e.target.closest('.btn-delete-page')) return;
+            if (p.id !== currentPageId) {
+              syncCurrentPageObject();
+              switchPage(p.id);
+              idbPutMeta('currentPageId', currentPageId).catch(() => {});
+            }
+            closeMobileSidebar();
+          });
+
+          item.querySelector('.btn-rename-page').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const newTitle = await openInputModal('重新命名頁面', p.title || `方格頁 ${idx + 1}`);
+            if (!newTitle) return;
+            p.title = newTitle;
+            if (p.id === currentPageId) currentPageSubtitle.textContent = newTitle;
+            renderPageList();
+            scheduleLocalAutoSave();
+          });
+
+          item.querySelector('.btn-delete-page').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (pages.length <= 1) {
+              showToast('至少需要保留一個方格頁');
+              return;
+            }
+            const ok = await openConfirmModal('刪除頁面', `確定要刪除「${p.title}」嗎？此頁面的筆跡與底圖將會被移除。`);
+            if (!ok) return;
+            const delIdx = pages.findIndex((x) => x.id === p.id);
+            if (delIdx === -1) return;
+            pages.splice(delIdx, 1);
+            if (p.id === currentPageId) {
+              const nextPage = pages[Math.max(0, delIdx - 1)] || pages[0];
+              switchPage(nextPage.id);
+            } else {
+              renderPageList();
+            }
+            scheduleLocalAutoSave();
+            showToast(`已刪除「${p.title}」`);
+          });
+
+          pageListEl.appendChild(item);
+        });
+      }
+
+      function switchPage(pageId) {
+        const page = pages.find((p) => p.id === pageId) || pages[0];
+        if (!page) return;
+
+        currentPageId = page.id;
+        elements = Array.isArray(page.elements) ? page.elements : [];
+        mediaItems = Array.isArray(page.mediaItems) ? page.mediaItems : [];
+        gridModeIndex = typeof page.gridModeIndex === 'number' && GRID_MODES[page.gridModeIndex] ? page.gridModeIndex : 1;
+        selectedMediaId = null;
+        undoStack = [];
+        redoStack = [];
+
+        document.getElementById('grid-mode-label').textContent = GRID_MODES[gridModeIndex].label;
+        currentPageSubtitle.textContent = page.title || '方格頁';
+        updateMediaControlsUI();
+        renderPageList();
+
+        for (const m of mediaItems) {
+          if (m && m.mediaId) ensureMediaLoaded(m.mediaId);
+        }
+
+        scheduleRender(true, true);
+      }
+
       async function persistStateToIndexedDB(markUnsynced = true) {
         syncCurrentPageObject();
         if (markUnsynced) hasUnsyncedChanges = true;
         try {
           await idbPutMeta('pages', pages);
           await idbPutMeta('currentPageId', currentPageId);
+          await idbPutMeta('activeCloudFileName', activeCloudFileName);
           await idbPutMeta('hasUnsyncedChanges', hasUnsyncedChanges);
           await idbPutMeta('lastSyncAt', lastSyncAt);
           updateStatusUI(Date.now());
+          renderPageList();
         } catch (err) {
           console.error('自動存檔至 IndexedDB 失敗:', err);
           dbStatusText.textContent = '本機存檔空間不足';
@@ -2589,103 +3237,16 @@
           saveDebounceTimer = null;
           persistStateToIndexedDB(true);
         }, 220);
-      }
 
-      function switchPage(pageId) {
-        if (currentPageId && currentPageId !== pageId) syncCurrentPageObject();
-        const page = pages.find((p) => p.id === pageId) || pages[0];
-        if (!page) return;
-
-        currentPageId = page.id;
-        elements = Array.isArray(page.elements) ? page.elements : [];
-        mediaItems = Array.isArray(page.mediaItems) ? page.mediaItems : [];
-        gridModeIndex = typeof page.gridModeIndex === 'number' ? page.gridModeIndex : 1;
-        selectedMediaId = null;
-        undoStack = [];
-        redoStack = [];
-
-        document.getElementById('grid-mode-label').textContent = GRID_MODES[gridModeIndex].label;
-        currentPageSubtitle.textContent = page.title;
-        updateMediaControlsUI();
-        renderPageList();
-
-        for (const item of mediaItems) ensureMediaLoaded(item.mediaId);
-
-        scheduleRender(true, true);
-        idbPutMeta('currentPageId', currentPageId).catch(() => {});
-      }
-
-      function renderPageList() {
-        pageListEl.innerHTML = '';
-        const sorted = [...pages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        pageCountLabel.textContent = `共 ${sorted.length} 頁`;
-
-        for (const p of sorted) {
-          const isActive = p.id === currentPageId;
-          const mediaCount = Array.isArray(p.mediaItems) ? p.mediaItems.length : 0;
-
-          const row = document.createElement('div');
-          row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer transition border ${
-            isActive
-              ? 'bg-blue-50 border-blue-200 text-blue-700'
-              : 'bg-white border-transparent hover:border-slate-200 text-slate-700'
-          }`;
-
-          const info = document.createElement('div');
-          info.className = 'min-w-0 flex-1';
-          info.innerHTML = `
-            <div class="text-xs font-bold truncate">${escapeHtml(p.title)}</div>
-            <div class="text-[10px] ${isActive ? 'text-blue-500' : 'text-slate-400'} mt-0.5">
-              ${mediaCount > 0 ? `${mediaCount} 張底圖` : '空白方格頁'}
-            </div>
-          `;
-          info.addEventListener('click', () => {
-            switchPage(p.id);
-            closeMobileSidebar();
-          });
-
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-0.5 opacity-80 group-hover:opacity-100';
-
-          const btnRename = document.createElement('button');
-          btnRename.className = 'p-1 rounded-lg hover:bg-slate-200/70 text-slate-500';
-          btnRename.title = '重新命名';
-          btnRename.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
-          btnRename.addEventListener('click', async (ev) => {
-            ev.stopPropagation();
-            const nextName = await openInputModal('重新命名方格頁', p.title);
-            if (nextName) {
-              p.title = nextName;
-              if (p.id === currentPageId) currentPageSubtitle.textContent = nextName;
-              renderPageList();
-              scheduleLocalAutoSave();
+        // 若已開啟自動上傳且已登入雲端，停筆 3 秒後背景自動上傳，確保關閉網頁時不遺漏
+        if (autoPushOnClose && isGoogleSignedIn()) {
+          if (autoCloudSyncTimer) clearTimeout(autoCloudSyncTimer);
+          autoCloudSyncTimer = setTimeout(() => {
+            autoCloudSyncTimer = null;
+            if (hasUnsyncedChanges && isGoogleSignedIn() && !isSyncingCloud) {
+              uploadToGoogleDrive({ silent: true });
             }
-          });
-
-          const btnDel = document.createElement('button');
-          btnDel.className = 'p-1 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-600';
-          btnDel.title = '刪除頁面';
-          btnDel.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>`;
-          btnDel.addEventListener('click', async (ev) => {
-            ev.stopPropagation();
-            if (pages.length <= 1) {
-              showToast('至少需要保留一個方格頁');
-              return;
-            }
-            const ok = await openConfirmModal('刪除方格頁', `確定要刪除「${p.title}」嗎？`);
-            if (!ok) return;
-            pages = pages.filter((x) => x.id !== p.id);
-            if (currentPageId === p.id) switchPage(pages[0].id);
-            else renderPageList();
-            scheduleLocalAutoSave();
-            showToast('已刪除方格頁');
-          });
-
-          actions.appendChild(btnRename);
-          actions.appendChild(btnDel);
-          row.appendChild(info);
-          row.appendChild(actions);
-          pageListEl.appendChild(row);
+          }, 3000);
         }
       }
 
@@ -2693,45 +3254,97 @@
       btnGdriveSync.addEventListener('click', async () => {
         if (!googleClientId) {
           openSettingsModal();
-          showToast('請先完成 Google 用戶端 ID 設定');
+          showToast('請先在上方貼上 Google 用戶端 ID 並按儲存設定', 3600);
           return;
         }
         if (!isGoogleSignedIn()) {
           try {
             await requestGoogleAccessToken('consent');
-            // 首次登入後，檢查雲端是否已有筆記
             const token = googleAccessToken;
-            const existing = await findCloudBackupFile(token);
+            showToast('正在定位「work Folder / WORK / 筆記本」資料夾...');
+            const folderId = await ensureCloudNotebookFolder(token);
+            const existing = await findCloudBackupFile(token, activeCloudFileName, folderId);
             if (existing) {
+              if (autoPullOnOpen && !hasUnsyncedChanges) {
+                await downloadFromGoogleDrive(false, existing.name, existing.id);
+                return;
+              }
               const loadNow = await openConfirmModal(
                 '已登入 Google 雲端',
-                '偵測到你的 Google 雲端硬碟裡已有筆記紀錄！要立即從雲端載入嗎？（選「取消」則保留目前畫面，之後再手動上傳）'
+                `偵測到雲端已有「${formatCloudFileDisplayName(activeCloudFileName)}」的筆記紀錄！要立即從雲端載入嗎？（選「取消」則保留目前畫面，之後再上傳）`,
+                '立即載入',
+                'bg-blue-600 hover:bg-blue-700'
               );
               if (loadNow) {
-                await downloadFromGoogleDrive(false);
+                await downloadFromGoogleDrive(false, existing.name, existing.id);
                 return;
               }
             }
-            showToast('已連線至 Google 雲端！畫完後按右上角按鈕即可同步');
+            showToast('已連線並鎖定「work Folder / WORK / 筆記本」資料夾！', 3400);
           } catch (err) {
-            showToast(err.message || 'Google 登入失敗', 3600);
+            console.error('Google 登入失敗:', err);
+            showToast(err.message || 'Google 登入失敗，請稍後再試', 3600);
           }
           return;
         }
         await uploadToGoogleDrive();
       });
 
-      btnGdrivePull.addEventListener('click', () => downloadFromGoogleDrive(true));
+      btnGdrivePull.addEventListener('click', async () => {
+        await downloadFromGoogleDrive(true);
+      });
+
+      document.getElementById('btn-open-archive-header').addEventListener('click', openArchiveModal);
+      document.getElementById('btn-open-archive-sidebar').addEventListener('click', openArchiveModal);
+      document.getElementById('btn-close-archive').addEventListener('click', closeArchiveModal);
+      document.getElementById('btn-refresh-archive-list').addEventListener('click', refreshArchiveModalList);
+      btnSwitchCurrentPeriod.addEventListener('click', switchToCurrentBiMonthlyArchive);
 
       document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
-
       document.getElementById('btn-copy-origin').addEventListener('click', async () => {
+        const text = window.location.origin || '';
         try {
-          await navigator.clipboard.writeText(window.location.origin);
-          showToast('已複製目前網址，可貼到 Google Cloud 白名單');
+          await navigator.clipboard.writeText(text);
+          showToast('已複製目前來源網址');
         } catch (_) {
-          showToast('請手動選取上方網址複製');
+          showToast('複製失敗，請手動選取複製');
+        }
+      });
+
+      // 點擊遮罩空白處關閉 Modal
+      archiveModal.addEventListener('click', (e) => {
+        if (e.target === archiveModal) closeArchiveModal();
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      // 切換分頁、最小化或關閉網頁時，自動觸發雲端上傳保護
+      function triggerExitCloudUpload() {
+        if (!autoPushOnClose || !hasUnsyncedChanges || !isGoogleSignedIn() || isSyncingCloud) return;
+        if (autoCloudSyncTimer) {
+          clearTimeout(autoCloudSyncTimer);
+          autoCloudSyncTimer = null;
+        }
+        uploadToGoogleDrive({ silent: true, isExiting: true });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          triggerExitCloudUpload();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        triggerExitCloudUpload();
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (autoPushOnClose && isGoogleSignedIn() && (hasUnsyncedChanges || isSyncingCloud)) {
+          triggerExitCloudUpload();
+          e.preventDefault();
+          e.returnValue = '';
         }
       });
 
@@ -2740,18 +3353,39 @@
         googleClientId = val;
         if (val) localStorage.setItem('grid_notebook_google_client_id', val);
         else localStorage.removeItem('grid_notebook_google_client_id');
+
+        const folderVal = extractFolderId(inputGdriveFolderId.value);
+        googleDriveCustomFolderId = folderVal;
+        googleDriveFolderId = null;
+        if (folderVal) localStorage.setItem('grid_notebook_folder_id', folderVal);
+        else localStorage.removeItem('grid_notebook_folder_id');
+
+        autoBiMonthlyEnabled = checkboxAutoBiMonthly.checked;
+        localStorage.setItem('grid_notebook_auto_bimonthly', String(autoBiMonthlyEnabled));
+
+        autoPullOnOpen = checkboxAutoPull.checked;
+        localStorage.setItem('grid_notebook_auto_pull', String(autoPullOnOpen));
+
+        autoPushOnClose = checkboxAutoPush.checked;
+        localStorage.setItem('grid_notebook_auto_push', String(autoPushOnClose));
+
         closeSettingsModal();
         updateStatusUI();
-        showToast(val ? '已儲存 Google 用戶端 ID！現在可以點擊「登入 Google 雲端」' : '已清除用戶端 ID');
+        if (val && !isGoogleSignedIn()) {
+          showToast('已儲存用戶端 ID！請再點右上角「登入 Google 雲端」即可同步', 3600);
+        } else {
+          showToast('已儲存設定！');
+        }
       });
 
       btnGdriveSignout.addEventListener('click', () => {
         if (googleAccessToken && window.google?.accounts?.oauth2) {
           window.google.accounts.oauth2.revoke(googleAccessToken, () => {});
         }
-        googleAccessToken = null;
-        googleTokenExpiresAt = 0;
+        clearGoogleTokenFromStorage();
         googleDriveFileId = null;
+        googleDriveFolderId = null;
+        try { localStorage.removeItem('grid_notebook_has_logged_in'); } catch (_) {}
         updateStatusUI();
         closeSettingsModal();
         showToast('已登出 Google 雲端');
@@ -2950,6 +3584,15 @@
       window.addEventListener('resize', resizeCanvas);
 
       // ==================== 17. 啟動與自動還原 ====================
+      async function autoSyncOnStartup() {
+        if (!autoPullOnOpen || !googleClientId) return;
+        if (isGoogleSignedIn()) {
+          await downloadFromGoogleDrive(true, null, null, { silent: true });
+        } else if (localStorage.getItem('grid_notebook_has_logged_in') === 'true') {
+          showToast('點右上角「登入 Google 雲端」即可自動下載最新紀錄', 3400);
+        }
+      }
+
       async function bootstrap() {
         resizeCanvas();
         panX = viewport.clientWidth / 2;
@@ -2961,8 +3604,15 @@
         try {
           const savedPages = await idbGetMeta('pages');
           const savedCurrentId = await idbGetMeta('currentPageId');
+          const savedFileName = await idbGetMeta('activeCloudFileName');
           const savedUnsynced = await idbGetMeta('hasUnsyncedChanges');
           const savedLastSync = await idbGetMeta('lastSyncAt');
+
+          if (savedFileName) {
+            activeCloudFileName = savedFileName;
+          } else {
+            activeCloudFileName = autoBiMonthlyEnabled ? getBiMonthlyPeriodInfo().fileName : LEGACY_GDRIVE_FILE_NAME;
+          }
 
           if (Array.isArray(savedPages) && savedPages.length > 0) {
             pages = savedPages;
@@ -2971,15 +3621,19 @@
             const targetId = pages.some((p) => p.id === savedCurrentId) ? savedCurrentId : pages[0].id;
             switchPage(targetId);
             updateStatusUI(Date.now());
+            await checkBiMonthlyAutoRollover();
+            await autoSyncOnStartup();
             return;
           }
         } catch (err) {
           console.error('初始化讀取 IndexedDB 失敗:', err);
         }
 
+        activeCloudFileName = autoBiMonthlyEnabled ? getBiMonthlyPeriodInfo().fileName : LEGACY_GDRIVE_FILE_NAME;
         pages = [createDefaultPage('方格頁 1')];
         switchPage(pages[0].id);
         await persistStateToIndexedDB(false);
+        await autoSyncOnStartup();
       }
 
       bootstrap();
