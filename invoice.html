@@ -737,6 +737,7 @@
     (function () {
       const STORAGE_KEY = 'tw_invoice_manager_records_v1';
       const CLOUD_CFG_KEY = 'tw_invoice_manager_cloud_cfg_v1';
+      const CLOUD_TOKEN_KEY = 'tw_invoice_manager_cloud_token_v1';
       const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
       const TARGET_DRIVE_FOLDER_ID = '1VpY7XyUbHcJSZVS-w_Z0LBk6my5y4kAc';
       const TARGET_DRIVE_FOLDER_PATH = '電腦 / 我的電腦 / Work Folder / WORK / 發票本';
@@ -843,6 +844,7 @@
           fileId: '',
           connected: false,
           syncing: false,
+          dirty: false,
           lastSyncTime: ''
         }
       };
@@ -949,6 +951,7 @@
         } catch (e) {
           showToast('瀏覽器儲存空間不足或受限，建議使用右上角「下載 JSON 備份」。', 'warning');
         }
+        if (!skipCloudSync) state.cloud.dirty = true;
         if (!skipCloudSync && state.cloud.connected && state.cloud.autoSync) {
           clearTimeout(autoSyncTimer);
           autoSyncTimer = setTimeout(() => {
@@ -1300,6 +1303,53 @@
         }
       }
 
+      function saveCloudToken(accessToken, expiresInSec) {
+        try {
+          const ttlMs = Math.max(300, (Number(expiresInSec) || 3500) - 90) * 1000;
+          window.localStorage.setItem(CLOUD_TOKEN_KEY, JSON.stringify({
+            accessToken,
+            expiresAt: Date.now() + ttlMs
+          }));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function loadCloudToken() {
+        try {
+          const raw = window.localStorage.getItem(CLOUD_TOKEN_KEY);
+          if (!raw) return '';
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.accessToken && Number(parsed.expiresAt) > Date.now()) {
+            return parsed.accessToken;
+          }
+          window.localStorage.removeItem(CLOUD_TOKEN_KEY);
+        } catch (e) {
+          // Ignore storage errors
+        }
+        return '';
+      }
+
+      function clearCloudToken() {
+        try {
+          window.localStorage.removeItem(CLOUD_TOKEN_KEY);
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function buildCloudPayload() {
+        return JSON.stringify({
+          app: 'InvoiceManagerCloud',
+          period: state.currentPeriod,
+          defaultInvoiceType: '三聯式',
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          records: state.records.filter((r) => !r.isDemo),
+          clients: state.clients
+        }, null, 2);
+      }
+
       function updateCloudUI() {
         const dot = document.getElementById('cloudStatusDot');
         const label = document.getElementById('cloudStatusLabel');
@@ -1456,15 +1506,7 @@
         state.cloud.syncing = true;
         updateCloudUI();
         try {
-          const payload = JSON.stringify({
-            app: 'InvoiceManagerCloud',
-            period: state.currentPeriod,
-            defaultInvoiceType: '三聯式',
-            version: 2,
-            updatedAt: new Date().toISOString(),
-            records: state.records.filter((r) => !r.isDemo),
-            clients: state.clients
-          }, null, 2);
+          const payload = buildCloudPayload();
 
           let fileId = state.cloud.fileId || await findCloudFileId();
           if (!fileId) {
@@ -1495,6 +1537,7 @@
             body: payload
           });
           if (!uploadRes.ok) throw new Error('上傳雲端資料失敗 (' + uploadRes.status + ')');
+          state.cloud.dirty = false;
           state.cloud.lastSyncTime = nowTimeStr();
           listCloudPeriodFiles();
           if (!silent) showToast(`已同步至「發票本」：${state.cloud.fileName}`);
@@ -1537,6 +1580,7 @@
               }
               state.cloud.accessToken = tokenResponse.access_token;
               state.cloud.connected = true;
+              saveCloudToken(tokenResponse.access_token, tokenResponse.expires_in);
               updateCloudUI();
               showToast('已連線 Google 雲端硬碟，正在同步資料...');
               await listCloudPeriodFiles();
@@ -1546,6 +1590,80 @@
           tokenClient.requestAccessToken({ prompt: 'consent' });
         } catch (err) {
           showToast('無法啟動 Google 授權，請確認網址已加入 OAuth 來源白名單', 'error');
+        }
+      }
+
+      async function tryAutoReconnectOnOpen() {
+        if (!state.cloud.clientId) return;
+        const cachedToken = loadCloudToken();
+        if (cachedToken) {
+          state.cloud.accessToken = cachedToken;
+          state.cloud.connected = true;
+          updateCloudUI();
+          try {
+            await listCloudPeriodFiles();
+            await pullFromGoogleDrive(true);
+            showToast('已自動從「發票本」同步最新資料');
+            return;
+          } catch (err) {
+            clearCloudToken();
+            state.cloud.connected = false;
+            state.cloud.accessToken = '';
+            updateCloudUI();
+          }
+        }
+
+        // Token expired or not cached yet: attempt silent reconnect once GIS script loads
+        const attemptSilent = (retriesLeft) => {
+          if (state.cloud.connected) return;
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            if (retriesLeft > 0) setTimeout(() => attemptSilent(retriesLeft - 1), 400);
+            return;
+          }
+          try {
+            const silentClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: state.cloud.clientId,
+              scope: DRIVE_SCOPE,
+              callback: async (tokenResponse) => {
+                if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) return;
+                state.cloud.accessToken = tokenResponse.access_token;
+                state.cloud.connected = true;
+                saveCloudToken(tokenResponse.access_token, tokenResponse.expires_in);
+                updateCloudUI();
+                await listCloudPeriodFiles();
+                await pullFromGoogleDrive(true);
+                showToast('已自動連線「發票本」並同步最新資料');
+              }
+            });
+            silentClient.requestAccessToken({ prompt: '' });
+          } catch (e) {
+            // Silent reconnect blocked by browser; user can click connect manually
+          }
+        };
+        setTimeout(() => attemptSilent(5), 300);
+      }
+
+      function flushCloudSyncOnClose() {
+        if (!state.cloud.connected || !state.cloud.autoSync || !state.cloud.dirty) return;
+        clearTimeout(autoSyncTimer);
+        if (state.cloud.fileId && state.cloud.accessToken) {
+          try {
+            const payload = buildCloudPayload();
+            fetch(`https://www.googleapis.com/upload/drive/v3/files/${state.cloud.fileId}?uploadType=media`, {
+              method: 'PATCH',
+              keepalive: true,
+              headers: {
+                Authorization: `Bearer ${state.cloud.accessToken}`,
+                'Content-Type': 'application/json'
+              },
+              body: payload
+            }).catch(() => {});
+            state.cloud.dirty = false;
+          } catch (e) {
+            // Best-effort flush on tab close
+          }
+        } else {
+          pushToGoogleDrive(true);
         }
       }
 
@@ -2508,6 +2626,7 @@
         document.getElementById('btnCloudPull').addEventListener('click', () => pullFromGoogleDrive(false));
         document.getElementById('btnCloudPush').addEventListener('click', () => pushToGoogleDrive(false));
         document.getElementById('btnCloudDisconnect').addEventListener('click', () => {
+          clearCloudToken();
           state.cloud.accessToken = '';
           state.cloud.fileId = '';
           state.cloud.connected = false;
@@ -3127,8 +3246,15 @@
       refreshClientDatalists();
       renderPeriodSelector();
       initEvents();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushCloudSyncOnClose();
+        }
+      });
+      window.addEventListener('pagehide', flushCloudSyncOnClose);
       updateCloudUI();
       render();
+      tryAutoReconnectOnOpen();
     })();
   </script>
 </body>
