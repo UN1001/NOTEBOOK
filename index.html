@@ -156,11 +156,22 @@
         </svg>
       </button>
 
-      <!-- 匯入照片 -->
-      <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition" title="拍照或從相簿匯入照片">
-        <svg class="w-4 h-4 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 直接開啟相機拍照（iPad / 手機適用） -->
+      <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer transition" title="直接開啟相機拍照並匯入筆記本（iPad / 手機適用）">
+        <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
           <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span class="hidden lg:inline">拍照</span>
+        <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden">
+      </label>
+
+      <!-- 從相簿匯入照片 -->
+      <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition" title="從相簿或檔案匯入照片">
+        <svg class="w-4 h-4 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
         </svg>
         <span class="hidden lg:inline">匯入照片</span>
         <input id="input-photo" type="file" accept="image/*" multiple class="hidden">
@@ -2820,12 +2831,10 @@
         });
       }
 
-      document.getElementById('input-photo').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        e.target.value = '';
-        if (files.length === 0) return;
+      async function handleImageFilesImport(files, isFromCamera = false) {
+        if (!files || files.length === 0) return;
 
-        showToast(`正在處理 ${files.length} 張照片...`);
+        showToast(isFromCamera ? '正在處理拍攝的照片...' : `正在處理 ${files.length} 張照片...`);
         const rect = canvas.getBoundingClientRect();
         const centerWorld = getWorldPoint(rect.left + viewport.clientWidth / 2, rect.top + viewport.clientHeight / 2);
         let offsetY = 0;
@@ -2838,11 +2847,15 @@
             const targetW = Math.min(760, width);
             const targetH = Math.round((height / width) * targetW);
 
+            const defaultLabel = isFromCamera
+              ? `拍照 ${formatClock().slice(0, 5)}`
+              : (file.name ? file.name.replace(/\.[^.]+$/, '') : `照片 ${i + 1}`);
+
             const item = {
               id: generateId(),
               mediaId,
               type: 'image',
-              label: file.name ? file.name.replace(/\.[^.]+$/, '') : `照片 ${i + 1}`,
+              label: defaultLabel,
               x: Math.round(centerWorld.x - targetW / 2),
               y: Math.round(centerWorld.y - targetH / 2 + offsetY),
               width: targetW,
@@ -2863,7 +2876,19 @@
         scheduleRender(true, false);
         await persistStateToIndexedDB(true);
         scheduleLocalAutoSave();
-        showToast(`已匯入 ${files.length} 張照片`);
+        showToast(isFromCamera ? '已將拍攝的照片匯入筆記本' : `已匯入 ${files.length} 張照片`);
+      }
+
+      document.getElementById('input-camera').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await handleImageFilesImport(files, true);
+      });
+
+      document.getElementById('input-photo').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await handleImageFilesImport(files, false);
       });
 
       document.getElementById('input-pdf').addEventListener('change', async (e) => {
