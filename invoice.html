@@ -670,6 +670,13 @@
             <p class="text-[11px] text-slate-500 mt-1">可直接沿用您部署在 GitHub Pages 的同一個 Google Cloud OAuth 用戶端 ID。</p>
           </div>
 
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">指定雲端儲存資料夾</label>
+            <div class="w-full px-3 py-2 text-xs font-medium border border-emerald-200 rounded-lg bg-emerald-50/60 text-emerald-900">
+              電腦 / 我的電腦 / Work Folder / WORK / 發票本
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="cloudFileNameInput" class="block text-xs font-semibold text-slate-600 mb-1">本期雲端檔名（每兩月自動分檔）</label>
@@ -730,7 +737,9 @@
     (function () {
       const STORAGE_KEY = 'tw_invoice_manager_records_v1';
       const CLOUD_CFG_KEY = 'tw_invoice_manager_cloud_cfg_v1';
-      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+      const TARGET_DRIVE_FOLDER_ID = '1VpY7XyUbHcJSZVS-w_Z0LBk6my5y4kAc';
+      const TARGET_DRIVE_FOLDER_PATH = '電腦 / 我的電腦 / Work Folder / WORK / 發票本';
       const CLIENTS_KEY = 'tw_invoice_manager_clients_v1';
       const PREFS_KEY = 'tw_invoice_manager_prefs_v1';
       const PERIOD_PREFIX = 'tw_invoice_manager_period_';
@@ -1337,7 +1346,7 @@
       async function findCloudFileIdByName(fileName) {
         try {
           const safeName = String(fileName || '').replace(/'/g, "\\'");
-          const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
+          const q = encodeURIComponent(`'${TARGET_DRIVE_FOLDER_ID}' in parents and name='${safeName}' and trashed=false`);
           const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=1`, {
             headers: { Authorization: `Bearer ${state.cloud.accessToken}` }
           });
@@ -1356,7 +1365,7 @@
       async function listCloudPeriodFiles() {
         if (!state.cloud.connected) return;
         try {
-          const q = encodeURIComponent("name contains 'InvoiceManager_' and mimeType='application/json' and trashed=false");
+          const q = encodeURIComponent(`'${TARGET_DRIVE_FOLDER_ID}' in parents and name contains 'InvoiceManager_' and mimeType='application/json' and trashed=false`);
           const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=name desc&pageSize=50`, {
             headers: { Authorization: `Bearer ${state.cloud.accessToken}` }
           });
@@ -1408,10 +1417,8 @@
           if (!fileId) {
             state.cloud.syncing = false;
             updateCloudUI();
-            if (!silent) showToast(`雲端尚無 ${state.cloud.fileName}，此期為全新檔案`, 'warning');
-            if (state.records.some((r) => !r.isDemo)) {
-              await pushToGoogleDrive(silent);
-            }
+            if (!silent) showToast(`正在於「發票本」建立本期檔案 ${state.cloud.fileName}...`);
+            await pushToGoogleDrive(silent);
             return;
           }
           state.cloud.fileId = fileId;
@@ -1469,7 +1476,8 @@
               },
               body: JSON.stringify({
                 name: state.cloud.fileName,
-                mimeType: 'application/json'
+                mimeType: 'application/json',
+                parents: [TARGET_DRIVE_FOLDER_ID]
               })
             });
             if (!metaRes.ok) throw new Error('建立雲端檔案失敗 (' + metaRes.status + ')');
@@ -1489,7 +1497,7 @@
           if (!uploadRes.ok) throw new Error('上傳雲端資料失敗 (' + uploadRes.status + ')');
           state.cloud.lastSyncTime = nowTimeStr();
           listCloudPeriodFiles();
-          if (!silent) showToast(`已同步至雲端：${state.cloud.fileName}`);
+          if (!silent) showToast(`已同步至「發票本」：${state.cloud.fileName}`);
         } catch (err) {
           showToast('雲端同步失敗：' + (err.message || '請確認授權狀態'), 'error');
         } finally {
