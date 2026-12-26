@@ -315,7 +315,7 @@
               </label>
               <button id="btnLookupByTaxId" type="button" class="text-[11px] font-medium text-blue-600 hover:text-blue-800">查抬頭</button>
             </div>
-            <input id="fieldTaxId" type="text" maxlength="8" inputmode="numeric" required list="clientTaxIdList" placeholder="輸入 8 碼自動帶出抬頭" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldTaxId" type="text" maxlength="8" inputmode="numeric" required list="clientTaxIdList" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <datalist id="clientTaxIdList"></datalist>
           </div>
         </div>
@@ -328,7 +328,7 @@
             </label>
             <button id="btnLookupByTitle" type="button" class="text-[11px] font-medium text-blue-600 hover:text-blue-800">查統編</button>
           </div>
-          <input id="fieldTitle" type="text" required list="clientTitleList" placeholder="輸入公司名稱自動帶出統編" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="fieldTitle" type="text" required list="clientTitleList" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <datalist id="clientTitleList"></datalist>
           <div id="lookupCandidatesWrap" class="hidden mt-1.5 border border-blue-200 bg-blue-50/50 rounded-lg p-2 space-y-1 max-h-36 overflow-y-auto">
             <div class="flex items-center justify-between text-[11px] text-blue-800 font-medium px-1">
@@ -343,22 +343,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="fieldSiteLocation" class="block text-xs font-semibold text-slate-600 mb-1">施工位置</label>
-            <input id="fieldSiteLocation" type="text" placeholder="例如：桃園市龜山區興華二街12號" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldSiteLocation" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label for="fieldContactPerson" class="block text-xs font-semibold text-slate-600 mb-1">聯繫窗口</label>
-            <input id="fieldContactPerson" type="text" placeholder="例如：王小姐 0912-345-678" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldContactPerson" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="fieldWorkItem" class="block text-xs font-semibold text-slate-600 mb-1">施工項目</label>
-            <input id="fieldWorkItem" type="text" placeholder="例如：木作工程、油漆工程、鋁製拉門" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldWorkItem" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label for="fieldNote" class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
-            <input id="fieldNote" type="text" placeholder="例如：訂金款40%、完工尾款" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldNote" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
@@ -368,14 +368,14 @@
               <label for="fieldAmount" id="fieldAmountLabel" class="text-xs font-semibold text-slate-600">含稅總計 (NT$) <span class="text-rose-500">*</span></label>
               <button id="btnToggleTaxInputMode" type="button" class="text-[11px] font-medium text-blue-600 hover:text-blue-800">改輸入未稅金額</button>
             </div>
-            <input id="fieldAmount" type="number" min="0" step="1" required placeholder="例如 10500" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldAmount" type="number" min="0" step="1" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div id="invoiceNoGroup" class="hidden">
             <label for="fieldInvoiceNo" class="block text-xs font-semibold text-slate-600 mb-1">
               發票號碼 <span class="text-rose-500">*</span>
               <span id="invoiceNoHint" class="ml-1 font-normal text-xs"></span>
             </label>
-            <input id="fieldInvoiceNo" type="text" maxlength="11" placeholder="例如 AB-12345678" class="w-full px-3 py-2 text-sm border border-emerald-300 bg-emerald-50/30 rounded-lg uppercase font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="fieldInvoiceNo" type="text" maxlength="11" class="w-full px-3 py-2 text-sm border border-emerald-300 bg-emerald-50/30 rounded-lg uppercase font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
@@ -468,7 +468,7 @@
             發票號碼 <span class="text-rose-500">*</span>
             <span id="issueInvoiceNoHint" class="ml-1 font-normal text-xs"></span>
           </label>
-          <input id="issueInvoiceNo" type="text" maxlength="11" required placeholder="例如 AB-12345678" class="w-full px-3 py-2 text-sm border border-emerald-300 bg-emerald-50/30 rounded-lg uppercase font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="issueInvoiceNo" type="text" maxlength="11" required class="w-full px-3 py-2 text-sm border border-emerald-300 bg-emerald-50/30 rounded-lg uppercase font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <div>
@@ -1887,7 +1887,7 @@
                 <span class="inline-flex items-center justify-center w-full px-2 py-1.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">第 ${idx + 1} 期</span>
               </div>
               <div class="col-span-9 sm:col-span-5">
-                <input type="text" data-inst-field="label" value="${escapeHtml(it.label)}" placeholder="款項名稱（例：訂金、尾款）" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="text" data-inst-field="label" value="${escapeHtml(it.label)}" placeholder="款項名稱" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div class="col-span-12 sm:col-span-5">
                 <div class="relative">
