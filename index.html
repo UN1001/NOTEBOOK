@@ -551,7 +551,7 @@
           </label>
           <label class="flex items-center gap-2.5 cursor-pointer">
             <input id="checkbox-auto-push" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
-            <span class="font-bold text-slate-800">編輯後與關閉／切換網頁時，自動上傳至雲端</span>
+            <span class="font-bold text-slate-800">每 30 分鐘與關閉／切換網頁時，自動上傳至雲端</span>
           </label>
         </div>
 
@@ -871,8 +871,9 @@
       let isSyncingCloud = false;
       let hasUnsyncedChanges = false;
       let lastSyncAt = null;
+      const AUTO_CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // 每 30 分鐘自動同步一次
       let saveDebounceTimer = null;
-      let autoCloudSyncTimer = null;
+      let autoCloudSyncInterval = null;
 
       // ==================== 3. DOM 元素 ====================
       const viewport = document.getElementById('canvas-viewport');
@@ -3236,18 +3237,17 @@
         saveDebounceTimer = setTimeout(() => {
           saveDebounceTimer = null;
           persistStateToIndexedDB(true);
-        }, 220);
+        }, 800);
+      }
 
-        // 若已開啟自動上傳且已登入雲端，停筆 3 秒後背景自動上傳，確保關閉網頁時不遺漏
-        if (autoPushOnClose && isGoogleSignedIn()) {
-          if (autoCloudSyncTimer) clearTimeout(autoCloudSyncTimer);
-          autoCloudSyncTimer = setTimeout(() => {
-            autoCloudSyncTimer = null;
-            if (hasUnsyncedChanges && isGoogleSignedIn() && !isSyncingCloud) {
-              uploadToGoogleDrive({ silent: true });
-            }
-          }, 3000);
-        }
+      // 每 30 分鐘定期背景同步至 Google 雲端（僅在有未同步修改時執行）
+      function startAutoCloudSyncInterval() {
+        if (autoCloudSyncInterval) clearInterval(autoCloudSyncInterval);
+        autoCloudSyncInterval = setInterval(() => {
+          if (autoPushOnClose && hasUnsyncedChanges && isGoogleSignedIn() && !isSyncingCloud) {
+            uploadToGoogleDrive({ silent: true });
+          }
+        }, AUTO_CLOUD_SYNC_INTERVAL_MS);
       }
 
       // ==================== 16. 事件監聽綁定 ====================
@@ -3323,10 +3323,6 @@
       // 切換分頁、最小化或關閉網頁時，自動觸發雲端上傳保護
       function triggerExitCloudUpload() {
         if (!autoPushOnClose || !hasUnsyncedChanges || !isGoogleSignedIn() || isSyncingCloud) return;
-        if (autoCloudSyncTimer) {
-          clearTimeout(autoCloudSyncTimer);
-          autoCloudSyncTimer = null;
-        }
         uploadToGoogleDrive({ silent: true, isExiting: true });
       }
 
@@ -3600,6 +3596,7 @@
         updateZoomLabel();
         setEraserSize(25);
         setEraserMode('partial');
+        startAutoCloudSyncInterval();
 
         try {
           const savedPages = await idbGetMeta('pages');
