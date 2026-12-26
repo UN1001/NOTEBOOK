@@ -845,6 +845,7 @@
           connected: false,
           syncing: false,
           dirty: false,
+          pendingPush: false,
           lastSyncTime: ''
         }
       };
@@ -954,9 +955,11 @@
         if (!skipCloudSync) state.cloud.dirty = true;
         if (!skipCloudSync && state.cloud.connected && state.cloud.autoSync) {
           clearTimeout(autoSyncTimer);
-          autoSyncTimer = setTimeout(() => {
+          if (state.cloud.syncing) {
+            state.cloud.pendingPush = true;
+          } else {
             pushToGoogleDrive(true);
-          }, 1000);
+          }
         }
       }
 
@@ -1478,11 +1481,14 @@
           if (!res.ok) throw new Error('下載雲端檔案失敗 (' + res.status + ')');
           const data = await res.json();
           const cloudRecords = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
-          const localNonDemo = state.records.filter((r) => !r.isDemo);
-          if (cloudRecords.length > 0 || localNonDemo.length === 0) {
+          if (!state.cloud.dirty) {
+            state.records = cloudRecords;
+            saveRecords(true);
+          } else {
+            const localNonDemo = state.records.filter((r) => !r.isDemo);
             const byId = new Map();
             cloudRecords.forEach((r) => { if (r && r.id) byId.set(r.id, r); });
-            localNonDemo.forEach((r) => { if (r && r.id && !byId.has(r.id)) byId.set(r.id, r); });
+            localNonDemo.forEach((r) => { if (r && r.id) byId.set(r.id, r); });
             state.records = Array.from(byId.values());
             saveRecords(true);
           }
@@ -1546,6 +1552,10 @@
         } finally {
           state.cloud.syncing = false;
           updateCloudUI();
+          if (state.cloud.pendingPush && state.cloud.connected) {
+            state.cloud.pendingPush = false;
+            pushToGoogleDrive(true);
+          }
         }
       }
 
@@ -3252,6 +3262,13 @@
         }
       });
       window.addEventListener('pagehide', flushCloudSyncOnClose);
+      window.addEventListener('beforeunload', (e) => {
+        if (state.cloud.connected && state.cloud.autoSync && (state.cloud.syncing || state.cloud.dirty)) {
+          flushCloudSyncOnClose();
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
       updateCloudUI();
       render();
       tryAutoReconnectOnOpen();
