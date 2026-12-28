@@ -126,7 +126,7 @@
     </div>
 
     <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500">待開立發票</span>
@@ -134,19 +134,30 @@
             <i data-lucide="clock" class="w-4 h-4"></i>
           </span>
         </div>
-        <div id="statPendingAmount" class="mt-2 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
+        <div id="statPendingAmount" class="mt-2 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
         <div id="statPendingCount" class="mt-1 text-xs text-amber-700 font-medium">0 筆待處理</div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">已開立發票</span>
-          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span class="text-xs font-medium text-slate-500">已開立（待收款）</span>
+          <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+            <i data-lucide="file-check-2" class="w-4 h-4"></i>
           </span>
         </div>
-        <div id="statIssuedAmount" class="mt-2 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
-        <div id="statIssuedCount" class="mt-1 text-xs text-emerald-700 font-medium">0 筆已歸檔</div>
+        <div id="statIssuedAmount" class="mt-2 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
+        <div id="statIssuedCount" class="mt-1 text-xs text-sky-700 font-medium">0 筆已開立</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">已收款</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="badge-check" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="statPaidAmount" class="mt-2 text-lg sm:text-xl font-bold text-emerald-700 tabular-nums">NT$ 0</div>
+        <div id="statPaidCount" class="mt-1 text-xs text-emerald-700 font-medium">0 筆已收款</div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
@@ -156,20 +167,39 @@
             <i data-lucide="calculator" class="w-4 h-4"></i>
           </span>
         </div>
-        <div id="statFilteredAmount" class="mt-2 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
+        <div id="statFilteredAmount" class="mt-2 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
         <div id="statFilteredCount" class="mt-1 text-xs text-slate-500">共 0 筆符合條件</div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+      <div class="col-span-2 sm:col-span-1 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">查詢區間預估營業稅 (5%)</span>
+          <span class="text-xs font-medium text-slate-500">查詢區間營業稅 (5%)</span>
           <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
             <i data-lucide="percent" class="w-4 h-4"></i>
           </span>
         </div>
-        <div id="statFilteredTax" class="mt-2 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
+        <div id="statFilteredTax" class="mt-2 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">NT$ 0</div>
         <div id="statFilteredNet" class="mt-1 text-xs text-slate-500 tabular-nums">未稅合計 NT$ 0</div>
       </div>
+    </section>
+
+    <!-- Monthly Totals Statistics Panel -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">月份統計總合</h2>
+            <p class="text-[11px] text-slate-500">點選月份卡片可快速篩選該月紀錄；下方清單亦可勾選任意多筆即時加總</p>
+          </div>
+        </div>
+        <button id="btnToggleMonthlyStats" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+          收合統計
+        </button>
+      </div>
+      <div id="monthlyStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- Search & Filter Panel -->
@@ -185,6 +215,9 @@
           </button>
           <button type="button" data-status-tab="issued" class="status-tab px-3 py-1.5 rounded-md text-sm font-medium transition">
             已開立 <span id="tabCountIssued" class="ml-1 text-xs opacity-75">0</span>
+          </button>
+          <button type="button" data-status-tab="paid" class="status-tab px-3 py-1.5 rounded-md text-sm font-medium transition">
+            已收款 <span id="tabCountPaid" class="ml-1 text-xs opacity-75">0</span>
           </button>
         </div>
 
@@ -234,19 +267,31 @@
 
     <!-- Records List (Desktop Table + Mobile Cards) -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Mobile Select-All Bar -->
+      <div id="mobileSelectBar" class="lg:hidden flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+        <label class="inline-flex items-center gap-2 font-medium cursor-pointer select-none">
+          <input id="selectAllMobileCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span>全選目前清單（可勾選任意幾筆加總）</span>
+        </label>
+        <span id="mobileSelectedBadge" class="hidden font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full"></span>
+      </div>
+
       <!-- Desktop Table -->
       <div class="hidden lg:block overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-4">狀態</th>
-              <th class="py-3 px-4">日期</th>
-              <th class="py-3 px-4">統編</th>
-              <th class="py-3 px-4">抬頭 / 備註</th>
-              <th class="py-3 px-4">施工資訊 / 窗口</th>
-              <th class="py-3 px-4">發票號碼</th>
-              <th class="py-3 px-4 text-right">含稅金額</th>
-              <th class="py-3 px-4 text-right">未稅 / 稅額</th>
+              <th class="py-3 pl-4 pr-2 w-10">
+                <input id="selectAllCheckbox" type="checkbox" title="全選 / 取消全選目前清單" aria-label="全選目前清單" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              </th>
+              <th class="py-3 px-3">狀態</th>
+              <th class="py-3 px-3">日期</th>
+              <th class="py-3 px-3">統編</th>
+              <th class="py-3 px-3">抬頭 / 備註</th>
+              <th class="py-3 px-3">施工資訊 / 窗口</th>
+              <th class="py-3 px-3">發票號碼</th>
+              <th class="py-3 px-3 text-right">含稅金額</th>
+              <th class="py-3 px-3 text-right">未稅 / 稅額</th>
               <th class="py-3 px-4 text-right">操作</th>
             </tr>
           </thead>
@@ -266,6 +311,34 @@
         <p class="text-sm text-slate-500 mt-1">請調整查詢條件，或點擊上方「新增紀錄」或「AI 拍照歸檔」建立新資料。</p>
       </div>
     </section>
+
+    <!-- Floating / Sticky Custom Selection Sum Bar -->
+    <div id="selectionSumBar" class="hidden sticky bottom-3 z-30 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700/80 px-4 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div class="inline-flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500 text-white tabular-nums" id="selCountBadge">已勾選 0 筆</span>
+            <span class="text-xs text-slate-300">自選加總 (含稅)</span>
+          </div>
+          <div id="selGrossTotal" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums">NT$ 0</div>
+          <div class="text-xs text-slate-300 tabular-nums flex items-center gap-2 flex-wrap">
+            <span id="selNetTotal">未稅 NT$ 0</span>
+            <span class="text-slate-600">·</span>
+            <span id="selTaxTotal">營業稅 NT$ 0</span>
+          </div>
+          <div id="selStatusBreakdown" class="text-[11px] text-slate-300 flex items-center gap-2 flex-wrap tabular-nums"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnCopySelectionSum" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>複製加總</span>
+          </button>
+          <button id="btnClearSelection" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            清除勾選
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Modal: Add / Edit Invoice -->
@@ -283,20 +356,27 @@
 
         <!-- Status Radio -->
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">紀錄類型</label>
-          <div class="grid grid-cols-2 gap-2.5">
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">紀錄狀態</label>
+          <div class="grid grid-cols-3 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="status" value="pending" class="peer sr-only" checked />
-              <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-800 transition">
-                <i data-lucide="clock" class="w-4 h-4"></i>
-                <span>待開立發票</span>
+              <div class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-400 peer-checked:text-amber-800 transition">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+                <span>待開立</span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="status" value="issued" class="peer sr-only" />
-              <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-800 transition">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                <span>已開立發票</span>
+              <div class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-400 peer-checked:text-sky-800 transition">
+                <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+                <span>已開立</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="status" value="paid" class="peer sr-only" />
+              <div class="flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-400 peer-checked:text-emerald-800 transition">
+                <i data-lucide="badge-check" class="w-4 h-4 shrink-0"></i>
+                <span>已收款</span>
               </div>
             </label>
           </div>
@@ -372,7 +452,7 @@
           </div>
           <div id="invoiceNoGroup" class="hidden">
             <label for="fieldInvoiceNo" class="block text-xs font-semibold text-slate-600 mb-1">
-              發票號碼 <span class="text-rose-500">*</span>
+              發票號碼 <span id="invoiceNoReqStar" class="text-rose-500">*</span>
               <span id="invoiceNoHint" class="ml-1 font-normal text-xs"></span>
             </label>
             <input id="fieldInvoiceNo" type="text" maxlength="11" class="w-full px-3 py-2 text-sm border border-emerald-300 bg-emerald-50/30 rounded-lg uppercase font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -833,6 +913,8 @@
         dateTo: '',
         month: '',
         sort: 'date_desc',
+        selectedIds: new Set(),
+        monthlyStatsOpen: true,
         pendingDeleteId: null,
         editingPhotoData: '',
         issuePhotoData: '',
@@ -981,6 +1063,7 @@
         state.month = '';
         state.dateFrom = '';
         state.dateTo = '';
+        state.selectedIds.clear();
         document.getElementById('dateFrom').value = '';
         document.getElementById('dateTo').value = '';
         state.records = loadRecordsForPeriod(newPeriodKey);
@@ -1882,9 +1965,10 @@
             if (state.dateFrom && (r.date || '') < state.dateFrom) return false;
             if (state.dateTo && (r.date || '') > state.dateTo) return false;
             if (q) {
-              const instHay = (Array.isArray(r.installments) ? r.installments.map((it) => `${it.label || ''} ${it.invoiceDate || ''} ${it.invoiceNo || ''} ${it.invoiceStatus === 'issued' ? '已開立' : '待開立'}`).join(' ') : '');
+              const statusZh = r.status === 'paid' ? '已收款' : (r.status === 'issued' ? '已開立' : '待開立');
+              const instHay = (Array.isArray(r.installments) ? r.installments.map((it) => `${it.label || ''} ${it.invoiceDate || ''} ${it.invoiceNo || ''} ${it.invoiceStatus === 'paid' ? '已收款' : (it.invoiceStatus === 'issued' ? '已開立' : '待開立')}`).join(' ') : '');
               const planLabel = getPaymentPlanLabel(r.paymentPlan);
-              const hay = `${r.date || ''} ${r.taxId || ''} ${r.title || ''} ${r.invoiceNo || ''} ${r.siteLocation || ''} ${r.workItem || ''} ${r.contactPerson || ''} ${r.note || ''} ${planLabel} ${instHay}`.toLowerCase();
+              const hay = `${statusZh} ${r.date || ''} ${r.taxId || ''} ${r.title || ''} ${r.invoiceNo || ''} ${r.siteLocation || ''} ${r.workItem || ''} ${r.contactPerson || ''} ${r.note || ''} ${planLabel} ${instHay}`.toLowerCase();
               if (!hay.includes(q)) return false;
             }
             return true;
@@ -1916,11 +2000,125 @@
         select.value = months.includes(current) ? current : '';
       }
 
+      function renderMonthlyStats(all) {
+        const grid = document.getElementById('monthlyStatsGrid');
+        const btnToggle = document.getElementById('btnToggleMonthlyStats');
+        if (!grid) return;
+        grid.classList.toggle('hidden', !state.monthlyStatsOpen);
+        if (btnToggle) btnToggle.textContent = state.monthlyStatsOpen ? '收合統計' : '展開統計';
+        if (!state.monthlyStatsOpen) return;
+
+        // Gather default months from current bimonthly period + any months present in records
+        const monthSet = new Set();
+        const pm = /^(\d{4})_(\d{2})-(\d{2})$/.exec(state.currentPeriod || '');
+        if (pm) {
+          monthSet.add(`${pm[1]}-${pm[2]}`);
+          monthSet.add(`${pm[1]}-${pm[3]}`);
+        }
+        all.forEach((r) => {
+          const m = (r.date || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(m)) monthSet.add(m);
+        });
+        const months = Array.from(monthSet).sort((a, b) => a.localeCompare(b));
+
+        const buildCard = (key, title, records, isActive, isPeriodTotal = false) => {
+          const gross = records.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const bd = calcTaxBreakdown(gross);
+          const pendingAmt = records.filter((r) => r.status === 'pending').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const issuedAmt = records.filter((r) => r.status === 'issued').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const paidAmt = records.filter((r) => r.status === 'paid').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const activeClass = isActive
+            ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20'
+            : (isPeriodTotal ? 'border-indigo-200 bg-indigo-50/30 hover:border-indigo-300' : 'border-slate-200 bg-slate-50/40 hover:border-slate-300');
+          return `
+            <button type="button" data-month-card="${escapeHtml(key)}" class="text-left rounded-xl border p-3.5 transition ${activeClass}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold ${isActive ? 'text-blue-700' : (isPeriodTotal ? 'text-indigo-800' : 'text-slate-700')}">${escapeHtml(title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isActive ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 border border-slate-200'} tabular-nums">${records.length} 筆</span>
+              </div>
+              <div class="mt-2 text-lg font-extrabold text-slate-900 tabular-nums">${formatMoney(bd.gross)}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500 tabular-nums">未稅 ${formatMoney(bd.net)} · 稅額 ${formatMoney(bd.tax)}</div>
+              <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] tabular-nums">
+                <span class="text-amber-700">待開 ${formatMoney(pendingAmt)}</span>
+                <span class="text-sky-700">已開 ${formatMoney(issuedAmt)}</span>
+                <span class="text-emerald-700 font-semibold">已收款 ${formatMoney(paidAmt)}</span>
+              </div>
+            </button>
+          `;
+        };
+
+        const monthCardsHtml = months.map((m) => {
+          const recs = all.filter((r) => (r.date || '').startsWith(m));
+          const label = m.replace('-', ' 年 ') + ' 月整月總合';
+          return buildCard(m, label, recs, state.month === m, false);
+        }).join('');
+
+        const periodTotalHtml = buildCard('', `本期合計（${formatPeriodLabel(state.currentPeriod)}）`, all, state.month === '', true);
+        grid.innerHTML = monthCardsHtml + periodTotalHtml;
+      }
+
+      function renderSelectionSumBar(filtered) {
+        // Prune IDs that no longer exist in state.records
+        const existingIds = new Set(state.records.map((r) => r.id));
+        Array.from(state.selectedIds).forEach((id) => {
+          if (!existingIds.has(id)) state.selectedIds.delete(id);
+        });
+
+        const selectedRecords = state.records.filter((r) => state.selectedIds.has(r.id));
+        const bar = document.getElementById('selectionSumBar');
+        const mobileBadge = document.getElementById('mobileSelectedBadge');
+
+        // Sync select-all checkboxes with currently visible filtered list
+        const allFilteredSelected = filtered.length > 0 && filtered.every((r) => state.selectedIds.has(r.id));
+        const someFilteredSelected = filtered.some((r) => state.selectedIds.has(r.id));
+        const desktopAllCb = document.getElementById('selectAllCheckbox');
+        const mobileAllCb = document.getElementById('selectAllMobileCheckbox');
+        if (desktopAllCb) {
+          desktopAllCb.checked = allFilteredSelected;
+          desktopAllCb.indeterminate = !allFilteredSelected && someFilteredSelected;
+        }
+        if (mobileAllCb) {
+          mobileAllCb.checked = allFilteredSelected;
+          mobileAllCb.indeterminate = !allFilteredSelected && someFilteredSelected;
+        }
+        if (mobileBadge) {
+          if (selectedRecords.length > 0) {
+            mobileBadge.textContent = `已選 ${selectedRecords.length} 筆`;
+            mobileBadge.classList.remove('hidden');
+          } else {
+            mobileBadge.classList.add('hidden');
+          }
+        }
+
+        if (!bar) return;
+        if (selectedRecords.length === 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        const grossSum = selectedRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const bd = calcTaxBreakdown(grossSum);
+        document.getElementById('selCountBadge').textContent = `已勾選 ${selectedRecords.length} 筆`;
+        document.getElementById('selGrossTotal').textContent = formatMoney(bd.gross);
+        document.getElementById('selNetTotal').textContent = `未稅 ${formatMoney(bd.net)}`;
+        document.getElementById('selTaxTotal').textContent = `營業稅 ${formatMoney(bd.tax)}`;
+
+        const pSum = selectedRecords.filter((r) => r.status === 'pending').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const iSum = selectedRecords.filter((r) => r.status === 'issued').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const dSum = selectedRecords.filter((r) => r.status === 'paid').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const parts = [];
+        if (pSum > 0) parts.push(`<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">待開 ${formatMoney(pSum)}</span>`);
+        if (iSum > 0) parts.push(`<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">已開 ${formatMoney(iSum)}</span>`);
+        if (dSum > 0) parts.push(`<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">已收款 ${formatMoney(dSum)}</span>`);
+        document.getElementById('selStatusBreakdown').innerHTML = parts.join('');
+      }
+
       // Main Render
       function render() {
         const all = state.records;
         const pending = all.filter((r) => r.status === 'pending');
         const issued = all.filter((r) => r.status === 'issued');
+        const paid = all.filter((r) => r.status === 'paid');
         const filtered = getFilteredRecords();
 
         // Demo banner
@@ -1930,22 +2128,29 @@
         // Stats
         const pendingSum = pending.reduce((s, r) => s + (Number(r.amount) || 0), 0);
         const issuedSum = issued.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const paidSum = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
         const filteredSum = filtered.reduce((s, r) => s + (Number(r.amount) || 0), 0);
         const filteredBreakdown = calcTaxBreakdown(filteredSum);
 
         document.getElementById('statPendingAmount').textContent = formatMoney(pendingSum);
         document.getElementById('statPendingCount').textContent = `${pending.length} 筆待處理`;
         document.getElementById('statIssuedAmount').textContent = formatMoney(issuedSum);
-        document.getElementById('statIssuedCount').textContent = `${issued.length} 筆已歸檔`;
+        document.getElementById('statIssuedCount').textContent = `${issued.length} 筆已開立`;
+        document.getElementById('statPaidAmount').textContent = formatMoney(paidSum);
+        document.getElementById('statPaidCount').textContent = `${paid.length} 筆已收款`;
         document.getElementById('statFilteredAmount').textContent = formatMoney(filteredSum);
         document.getElementById('statFilteredCount').textContent = `共 ${filtered.length} 筆符合條件`;
         document.getElementById('statFilteredTax').textContent = formatMoney(filteredBreakdown.tax);
         document.getElementById('statFilteredNet').textContent = `未稅合計 ${formatMoney(filteredBreakdown.net)}`;
 
+        // Monthly Stats Panel
+        renderMonthlyStats(all);
+
         // Tab counts & styles
         document.getElementById('tabCountAll').textContent = all.length;
         document.getElementById('tabCountPending').textContent = pending.length;
         document.getElementById('tabCountIssued').textContent = issued.length;
+        document.getElementById('tabCountPaid').textContent = paid.length;
 
         document.querySelectorAll('.status-tab').forEach((btn) => {
           const active = btn.dataset.statusTab === state.statusTab;
@@ -1973,6 +2178,9 @@
           tbody.innerHTML = filtered.map((r) => renderDesktopRow(r)).join('');
           mobileList.innerHTML = filtered.map((r) => renderMobileCard(r)).join('');
         }
+
+        // Selection Sum Bar
+        renderSelectionSumBar(filtered);
 
         if (window.lucide) {
           window.lucide.createIcons();
@@ -2009,7 +2217,7 @@
             phase: i + 1,
             label: typeof prev.label === 'string' && prev.label.trim() ? prev.label.trim() : getDefaultInstallmentLabel(i, count),
             amount: Math.max(0, Math.round(Number(prev.amount) || 0)),
-            invoiceStatus: prev.invoiceStatus === 'issued' ? 'issued' : 'pending',
+            invoiceStatus: prev.invoiceStatus === 'paid' ? 'paid' : (prev.invoiceStatus === 'issued' ? 'issued' : 'pending'),
             invoiceDate: prev.invoiceDate || '',
             invoiceNo: prev.invoiceNo || ''
           });
@@ -2025,7 +2233,8 @@
         rows.forEach((row, idx) => {
           const label = row.querySelector('[data-inst-field="label"]')?.value.trim() || `第 ${idx + 1} 期`;
           const amount = Math.max(0, Math.round(Number(row.querySelector('[data-inst-field="amount"]')?.value) || 0));
-          const invoiceStatus = row.querySelector('[data-inst-field="invoiceStatus"]')?.value === 'issued' ? 'issued' : 'pending';
+          const rawInstSt = row.querySelector('[data-inst-field="invoiceStatus"]')?.value;
+          const invoiceStatus = rawInstSt === 'paid' ? 'paid' : (rawInstSt === 'issued' ? 'issued' : 'pending');
           const invoiceDate = row.querySelector('[data-inst-field="invoiceDate"]')?.value || '';
           const rawNo = row.querySelector('[data-inst-field="invoiceNo"]')?.value || '';
           const invoiceNo = rawNo.trim() ? formatInvoiceNo(rawNo) : '';
@@ -2096,8 +2305,9 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select data-inst-field="invoiceStatus" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="pending" ${it.invoiceStatus !== 'issued' ? 'selected' : ''}>開票狀態：待開立</option>
-                <option value="issued" ${it.invoiceStatus === 'issued' ? 'selected' : ''}>開票狀態：已開立</option>
+                <option value="pending" ${it.invoiceStatus !== 'issued' && it.invoiceStatus !== 'paid' ? 'selected' : ''}>狀態：待開立</option>
+                <option value="issued" ${it.invoiceStatus === 'issued' ? 'selected' : ''}>狀態：已開立</option>
+                <option value="paid" ${it.invoiceStatus === 'paid' ? 'selected' : ''}>狀態：已收款</option>
               </select>
               <input type="date" data-inst-field="invoiceDate" value="${escapeHtml(it.invoiceDate)}" title="此期發票開立日期" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <input type="text" data-inst-field="invoiceNo" maxlength="11" value="${escapeHtml(it.invoiceNo)}" placeholder="此期發票號碼 (選填)" class="w-full px-2.5 py-1.5 text-xs font-mono uppercase border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -2114,33 +2324,49 @@
         if (plan === 'full' || items.length === 0) {
           return `<div class="mt-1"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">${escapeHtml(planLabel)}</span></div>`;
         }
-        const issuedCount = items.filter((it) => it.invoiceStatus === 'issued').length;
+        const issuedCount = items.filter((it) => it.invoiceStatus === 'issued' || it.invoiceStatus === 'paid').length;
+        const paidCount = items.filter((it) => it.invoiceStatus === 'paid').length;
         const lines = items.map((it, idx) => {
-          const isDone = it.invoiceStatus === 'issued';
-          const dot = isDone
+          const isPaid = it.invoiceStatus === 'paid';
+          const isIssued = it.invoiceStatus === 'issued';
+          const dot = isPaid
             ? '<span class="text-emerald-600 font-bold">✓</span>'
-            : '<span class="text-amber-500 font-bold">○</span>';
+            : (isIssued ? '<span class="text-sky-600 font-bold">●</span>' : '<span class="text-amber-500 font-bold">○</span>');
           const datePart = it.invoiceDate ? ` ${escapeHtml(it.invoiceDate)}` : '';
           const noPart = it.invoiceNo ? ` ${escapeHtml(it.invoiceNo)}` : '';
-          const statusPart = isDone
-            ? `<span class="text-emerald-700">已開${datePart}${noPart}</span>`
-            : `<span class="text-amber-700">待開${datePart}</span>`;
+          const statusPart = isPaid
+            ? `<span class="text-emerald-700 font-medium">已收款${datePart}${noPart}</span>`
+            : (isIssued
+              ? `<span class="text-sky-700">已開${datePart}${noPart}</span>`
+              : `<span class="text-amber-700">待開${datePart}</span>`);
           return `<div class="text-[11px] leading-snug text-slate-600 tabular-nums">${dot} 第${idx + 1}期 ${escapeHtml(it.label || '')} <span class="font-medium text-slate-800">${formatMoney(it.amount || 0)}</span> · ${statusPart}</div>`;
         }).join('');
+        const paidSummaryText = paidCount > 0 ? ` · 已收款 ${paidCount}/${items.length}` : '';
         return `
           <div class="mt-1.5 space-y-1">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(planLabel)} · 已開 ${issuedCount}/${items.length} 期</span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(planLabel)} · 已開 ${issuedCount}/${items.length}${paidSummaryText}</span>
             <div class="pl-1.5 border-l-2 border-indigo-200 space-y-0.5">${lines}</div>
           </div>
         `;
       }
 
+      function renderStatusBadgeHtml(status, compact = false) {
+        const px = compact ? 'px-2' : 'px-2.5';
+        if (status === 'paid') {
+          return `<span class="inline-flex items-center gap-1 ${px} py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">已收款</span>`;
+        }
+        if (status === 'issued') {
+          return `<span class="inline-flex items-center gap-1 ${px} py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">已開立</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 ${px} py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">待開立</span>`;
+      }
+
       function renderDesktopRow(r) {
         const isPending = r.status === 'pending';
+        const isIssued = r.status === 'issued';
+        const isSelected = state.selectedIds.has(r.id);
         const bd = calcTaxBreakdown(r.amount);
-        const badge = isPending
-          ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">待開立</span>'
-          : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">已開立</span>';
+        const badge = renderStatusBadgeHtml(r.status, false);
 
         const demoTag = r.isDemo
           ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500">範例</span>'
@@ -2150,35 +2376,40 @@
           ? `<button type="button" data-action="photo" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition" title="檢視發票照片"><i data-lucide="image" class="w-4 h-4"></i></button>`
           : '';
 
-        const issueBtn = isPending
-          ? `<button type="button" data-action="issue" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition" title="標記為已開立"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>轉已開</span></button>`
-          : '';
+        const statusActionBtn = isPending
+          ? `<button type="button" data-action="issue" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white hover:bg-sky-700 transition" title="標記為已開立"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>轉已開</span></button>`
+          : (isIssued
+            ? `<button type="button" data-action="markPaid" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition" title="標記為已收款"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i><span>已收款</span></button>`
+            : '');
 
         return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700 tabular-nums">${escapeHtml(r.date || '-')}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap font-mono text-slate-800 tabular-nums">${escapeHtml(r.taxId || '—')}</td>
-            <td class="py-3.5 px-4">
+          <tr class="${isSelected ? 'bg-blue-50/50 hover:bg-blue-50/80' : 'hover:bg-slate-50/80'} transition">
+            <td class="py-3.5 pl-4 pr-2 whitespace-nowrap">
+              <input type="checkbox" data-select-id="${escapeHtml(r.id)}" ${isSelected ? 'checked' : ''} aria-label="勾選此筆加入加總" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${badge}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap text-slate-700 tabular-nums">${escapeHtml(r.date || '-')}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap font-mono text-slate-800 tabular-nums">${escapeHtml(r.taxId || '—')}</td>
+            <td class="py-3.5 px-3">
               <div class="font-medium text-slate-900">${escapeHtml(r.title)}${demoTag}</div>
               ${r.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.note)}</div>` : ''}
               ${renderInstallmentSummaryHtml(r)}
             </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 space-y-0.5 max-w-[230px]">
+            <td class="py-3.5 px-3 text-xs text-slate-600 space-y-0.5 max-w-[230px]">
               ${r.workItem ? `<div class="font-medium text-slate-800 truncate" title="${escapeHtml(r.workItem)}">${escapeHtml(r.workItem)}</div>` : ''}
               ${r.siteLocation ? `<div class="text-slate-500 truncate" title="${escapeHtml(r.siteLocation)}">地點：${escapeHtml(r.siteLocation)}</div>` : ''}
               ${r.contactPerson ? `<div class="text-slate-500 truncate" title="${escapeHtml(r.contactPerson)}">窗口：${escapeHtml(r.contactPerson)}</div>` : ''}
               ${(!r.workItem && !r.siteLocation && !r.contactPerson) ? '<span class="text-slate-400">—</span>' : ''}
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap tabular-nums">${r.invoiceNo ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(r.invoiceNo)}</span>` : '<span class="text-slate-400 text-xs">—</span>'}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-right font-bold text-slate-900 tabular-nums">${formatMoney(bd.gross)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-right text-xs text-slate-500 tabular-nums">
+            <td class="py-3.5 px-3 whitespace-nowrap tabular-nums">${r.invoiceNo ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(r.invoiceNo)}</span>` : '<span class="text-slate-400 text-xs">—</span>'}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap text-right font-bold text-slate-900 tabular-nums">${formatMoney(bd.gross)}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap text-right text-xs text-slate-500 tabular-nums">
               <div>未稅 ${formatMoney(bd.net)}</div>
               <div>稅額 ${formatMoney(bd.tax)}</div>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap text-right">
               <div class="inline-flex items-center justify-end gap-1">
-                ${issueBtn}
+                ${statusActionBtn}
                 ${photoBtn}
                 <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="編輯">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -2194,27 +2425,30 @@
 
       function renderMobileCard(r) {
         const isPending = r.status === 'pending';
+        const isIssued = r.status === 'issued';
+        const isSelected = state.selectedIds.has(r.id);
         const bd = calcTaxBreakdown(r.amount);
-        const badge = isPending
-          ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">待開立</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">已開立</span>';
+        const badge = renderStatusBadgeHtml(r.status, true);
 
         const demoTag = r.isDemo
           ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500">範例</span>'
           : '';
 
         return `
-          <div class="p-4 space-y-2.5">
+          <div class="p-4 space-y-2.5 transition ${isSelected ? 'bg-blue-50/50' : ''}">
             <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  ${badge}
-                  <span class="text-xs text-slate-500 tabular-nums">${escapeHtml(r.date || '-')}</span>
-                  ${r.invoiceNo ? `<span class="text-xs font-mono font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${escapeHtml(r.invoiceNo)}</span>` : ''}
+              <div class="flex items-start gap-2.5 min-w-0">
+                <input type="checkbox" data-select-id="${escapeHtml(r.id)}" ${isSelected ? 'checked' : ''} aria-label="勾選此筆加入加總" class="mt-0.5 w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer" />
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    ${badge}
+                    <span class="text-xs text-slate-500 tabular-nums">${escapeHtml(r.date || '-')}</span>
+                    ${r.invoiceNo ? `<span class="text-xs font-mono font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${escapeHtml(r.invoiceNo)}</span>` : ''}
+                  </div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(r.title)}${demoTag}</div>
+                  <div class="text-xs text-slate-500 font-mono">統編：${escapeHtml(r.taxId || '未填寫')}</div>
+                  ${renderInstallmentSummaryHtml(r)}
                 </div>
-                <div class="font-semibold text-slate-900">${escapeHtml(r.title)}${demoTag}</div>
-                <div class="text-xs text-slate-500 font-mono">統編：${escapeHtml(r.taxId || '未填寫')}</div>
-                ${renderInstallmentSummaryHtml(r)}
               </div>
               <div class="text-right shrink-0">
                 <div class="text-base font-bold text-slate-900 tabular-nums">${formatMoney(bd.gross)}</div>
@@ -2228,8 +2462,9 @@
                 ${r.contactPerson ? `<div><span class="text-slate-400">窗口：</span>${escapeHtml(r.contactPerson)}</div>` : ''}
                 ${r.note ? `<div><span class="text-slate-400">備註：</span>${escapeHtml(r.note)}</div>` : ''}
               </div>` : ''}
-            <div class="flex items-center justify-end gap-2 pt-1">
-              ${isPending ? `<button type="button" data-action="issue" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>轉已開立</span></button>` : ''}
+            <div class="flex items-center justify-end gap-2 pt-1 flex-wrap">
+              ${isPending ? `<button type="button" data-action="issue" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white hover:bg-sky-700 transition"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>轉已開立</span></button>` : ''}
+              ${isIssued ? `<button type="button" data-action="markPaid" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i><span>標記已收款</span></button>` : ''}
               ${r.photo ? `<button type="button" data-action="photo" data-id="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition"><i data-lucide="image" class="w-3.5 h-3.5"></i><span>看照片</span></button>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">編輯</button>
               <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 transition">刪除</button>
@@ -2305,9 +2540,12 @@
         const status = document.querySelector('input[name="status"]:checked')?.value || 'pending';
         const group = document.getElementById('invoiceNoGroup');
         const input = document.getElementById('fieldInvoiceNo');
-        const isIssued = status === 'issued';
-        group.classList.toggle('hidden', !isIssued);
-        input.required = isIssued;
+        const star = document.getElementById('invoiceNoReqStar');
+        const showNo = status === 'issued' || status === 'paid';
+        const requireNo = status === 'issued';
+        group.classList.toggle('hidden', !showNo);
+        input.required = requireNo;
+        if (star) star.classList.toggle('hidden', !requireNo);
       }
 
       function updateInvoiceNoHint() {
@@ -2514,6 +2752,7 @@
         const note = String(item.note || item['備註'] || '').trim();
         let status = item.status || item['狀態'] || '';
         if (status === '待開立' || status === 'pending') status = 'pending';
+        else if (status === '已收款' || status === 'paid') status = 'paid';
         else if (status === '已開立' || status === 'issued') status = 'issued';
         else status = invoiceNo ? 'issued' : 'pending';
 
@@ -2561,14 +2800,14 @@
           const bd = calcTaxBreakdown(r.amount);
           return [
             r.invoiceType || '三聯式',
-            r.status === 'pending' ? '待開立' : '已開立',
+            r.status === 'paid' ? '已收款' : (r.status === 'issued' ? '已開立' : '待開立'),
             r.date || '',
             r.taxId ? `="${r.taxId}"` : '',
             r.title || '',
             r.invoiceNo || '',
             getPaymentPlanLabel(r.paymentPlan),
             (Array.isArray(r.installments) && r.installments.length > 0)
-              ? r.installments.map((it, i) => `第${i + 1}期(${it.label || ''}) NT$${it.amount || 0} [${it.invoiceStatus === 'issued' ? '已開立' : '待開立'}${it.invoiceDate ? ' ' + it.invoiceDate : ''}${it.invoiceNo ? ' ' + it.invoiceNo : ''}]`).join(' / ')
+              ? r.installments.map((it, i) => `第${i + 1}期(${it.label || ''}) NT$${it.amount || 0} [${it.invoiceStatus === 'paid' ? '已收款' : (it.invoiceStatus === 'issued' ? '已開立' : '待開立')}${it.invoiceDate ? ' ' + it.invoiceDate : ''}${it.invoiceNo ? ' ' + it.invoiceNo : ''}]`).join(' / ')
               : '',
             r.siteLocation || '',
             r.workItem || '',
@@ -2827,6 +3066,81 @@
           render();
         });
 
+        // Monthly Stats Card Click & Toggle
+        document.getElementById('btnToggleMonthlyStats').addEventListener('click', () => {
+          state.monthlyStatsOpen = !state.monthlyStatsOpen;
+          renderMonthlyStats(state.records);
+        });
+        document.getElementById('monthlyStatsGrid').addEventListener('click', (e) => {
+          const card = e.target.closest('button[data-month-card]');
+          if (!card) return;
+          const targetMonth = card.dataset.monthCard || '';
+          state.month = (state.month === targetMonth) ? '' : targetMonth;
+          document.getElementById('monthFilter').value = state.month;
+          render();
+        });
+
+        // Multi-Select Checkboxes for Custom Sum
+        function handleSelectChange(e) {
+          const cb = e.target.closest('input[data-select-id]');
+          if (!cb) return;
+          const id = cb.dataset.selectId;
+          if (cb.checked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+          render();
+        }
+        document.getElementById('desktopTableBody').addEventListener('change', handleSelectChange);
+        document.getElementById('mobileCardList').addEventListener('change', handleSelectChange);
+
+        function handleSelectAllToggle(checked) {
+          const filtered = getFilteredRecords();
+          if (checked) {
+            filtered.forEach((r) => state.selectedIds.add(r.id));
+          } else {
+            filtered.forEach((r) => state.selectedIds.delete(r.id));
+          }
+          render();
+        }
+        document.getElementById('selectAllCheckbox').addEventListener('change', (e) => handleSelectAllToggle(e.target.checked));
+        document.getElementById('selectAllMobileCheckbox').addEventListener('change', (e) => handleSelectAllToggle(e.target.checked));
+
+        document.getElementById('btnClearSelection').addEventListener('click', () => {
+          state.selectedIds.clear();
+          render();
+        });
+
+        document.getElementById('btnCopySelectionSum').addEventListener('click', () => {
+          const selected = state.records.filter((r) => state.selectedIds.has(r.id));
+          if (selected.length === 0) return;
+          const gross = selected.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const bd = calcTaxBreakdown(gross);
+          const lines = [
+            `【發票自選加總】共 ${selected.length} 筆`,
+            `含稅總合：${formatMoney(bd.gross)}（未稅 ${formatMoney(bd.net)} / 營業稅 ${formatMoney(bd.tax)}）`,
+            ...selected.map((r, idx) => `${idx + 1}. ${r.date || '-'} ${r.title}${r.invoiceNo ? ' [' + r.invoiceNo + ']' : ''}：${formatMoney(r.amount)}`)
+          ];
+          const text = lines.join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('已複製勾選加總明細')).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              showToast('已複製勾選加總明細');
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('已複製勾選加總明細');
+          }
+        });
+
         // Delegated Row & Card Actions
         function handleActionClick(e) {
           const btn = e.target.closest('button[data-action]');
@@ -2835,7 +3149,15 @@
           const id = btn.dataset.id;
           if (action === 'edit') openEditModal(id);
           else if (action === 'issue') openIssueModal(id);
-          else if (action === 'delete') {
+          else if (action === 'markPaid') {
+            const idx = state.records.findIndex((r) => r.id === id);
+            if (idx !== -1) {
+              state.records[idx] = { ...state.records[idx], status: 'paid', isDemo: false };
+              saveRecords();
+              render();
+              showToast(`已標記「${state.records[idx].title}」為已收款`);
+            }
+          } else if (action === 'delete') {
             const rec = state.records.find((r) => r.id === id);
             state.pendingDeleteId = id;
             document.getElementById('deleteConfirmText').textContent = rec
@@ -2925,7 +3247,7 @@
           if (e.target.matches('[data-inst-field="invoiceStatus"]')) {
             const row = e.target.closest('[data-inst-index]');
             const dateInput = row?.querySelector('[data-inst-field="invoiceDate"]');
-            if (e.target.value === 'issued' && dateInput && !dateInput.value) {
+            if ((e.target.value === 'issued' || e.target.value === 'paid') && dateInput && !dateInput.value) {
               dateInput.value = getTodayStr();
             }
           }
@@ -2979,7 +3301,7 @@
           const title = document.getElementById('fieldTitle').value.trim();
           const bdSubmit = getCurrentAmountBreakdown();
           const amount = bdSubmit.gross;
-          const invoiceNo = status === 'issued' ? formatInvoiceNo(document.getElementById('fieldInvoiceNo').value) : '';
+          const invoiceNo = (status === 'issued' || status === 'paid') ? formatInvoiceNo(document.getElementById('fieldInvoiceNo').value) : '';
           const siteLocation = document.getElementById('fieldSiteLocation').value.trim();
           const workItem = document.getElementById('fieldWorkItem').value.trim();
           const contactPerson = document.getElementById('fieldContactPerson').value.trim();
@@ -3045,7 +3367,7 @@
               isDemo: false,
               createdAt: new Date().toISOString()
             });
-            showToast(status === 'pending' ? '已新增待開立發票' : '已歸檔已開立發票');
+            showToast(status === 'pending' ? '已新增待開立發票' : (status === 'paid' ? '已新增已收款紀錄' : '已歸檔已開立發票'));
           }
 
           upsertClient(taxId, title, contactPerson);
