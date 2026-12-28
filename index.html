@@ -35,6 +35,9 @@
 
     #canvas-viewport {
       touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
       position: relative;
       flex: 1;
       width: 100%;
@@ -48,6 +51,9 @@
       width: 100%;
       height: 100%;
       touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .tool-btn {
@@ -846,8 +852,11 @@
       const MIN_ZOOM = 0.1;
       const MAX_ZOOM = 20.0;
 
-      // 指標與手勢追蹤
-      const activePointers = new Map();
+      // 指標與手勢追蹤（完全分離 Apple Pencil 與手指／手掌，徹底防止手掌誤觸與幽靈觸控點卡死）
+      const activeTouchPointers = new Map();
+      let activePenPointerId = null;
+      let panPointerId = null;
+      let panMovedDistance = 0;
       let isDrawing = false;
       let isPanning = false;
       let isSpacePressed = false;
@@ -857,6 +866,7 @@
       let isPinchZooming = false;
       let pinchLockUntilAllUp = false;
       let pinchCooldownUntil = 0;
+      let penCooldownUntil = 0;
 
       let activeElement = null;
       let panStart = { x: 0, y: 0, panX: 0, panY: 0 };
@@ -2458,18 +2468,83 @@
         scheduleRender(prevTool === 'select' || tool === 'select', false);
       }
 
-      // ==================== 12. Pointer Events ====================
+      // ==================== 12. Pointer Events（Apple Pencil 專屬防誤觸與防卡死核心） ====================
+      function safeSetPointerCapture(pointerId) {
+        try {
+          if (viewport.setPointerCapture) {
+            viewport.setPointerCapture(pointerId);
+          }
+        } catch (_) {}
+      }
+
+      function safeReleasePointerCapture(pointerId) {
+        try {
+          if (viewport.hasPointerCapture && viewport.hasPointerCapture(pointerId)) {
+            viewport.releasePointerCapture(pointerId);
+          }
+        } catch (_) {}
+      }
+
+      function pruneStaleTouchPointers() {
+        const now = performance.now();
+        for (const [id, info] of activeTouchPointers.entries()) {
+          if (now - info.updatedAt > 8000) {
+            activeTouchPointers.delete(id);
+          }
+        }
+        if (activeTouchPointers.size === 0) {
+          pinchLockUntilAllUp = false;
+          isPinchZooming = false;
+        }
+      }
+
+      function cancelCurrentStrokeIfAny() {
+        if (!isDrawing && !activeElement) return;
+        const wasPartialEraser = activeElement && activeElement.type === 'eraser';
+        isDrawing = false;
+        activePenPointerId = null;
+        activeElement = null;
+        scheduleRender(false, wasPartialEraser);
+      }
+
+      function resetAllPointerStates() {
+        activeTouchPointers.clear();
+        activePenPointerId = null;
+        panPointerId = null;
+        panMovedDistance = 0;
+        isPinchZooming = false;
+        pinchLockUntilAllUp = false;
+        isPanning = false;
+        isDraggingMedia = false;
+        isResizingMedia = false;
+        resizeCorner = null;
+        cancelCurrentStrokeIfAny();
+        viewport.style.cursor = (currentTool === 'pan' || isSpacePressed) ? 'grab' : '';
+      }
+
+      // 阻止 iPad Safari 原生觸控手勢與長按選取介入畫布
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.target === canvas) e.preventDefault();
+      }, { passive: false });
+      viewport.addEventListener('touchmove', (e) => {
+        if (e.target === canvas) e.preventDefault();
+      }, { passive: false });
+
       viewport.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
       viewport.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
 
       viewport.addEventListener('pointerdown', async (e) => {
         if (e.target !== canvas) return;
         closeEraserPopover();
+        pruneStaleTouchPointers();
 
+        // 電腦版滑鼠中鍵或空白鍵拖曳平移
         if (e.button === 1 || (isSpacePressed && e.button === 0)) {
           e.preventDefault();
-          viewport.setPointerCapture(e.pointerId);
+          safeSetPointerCapture(e.pointerId);
           isPanning = true;
+          panPointerId = e.pointerId;
+          panMovedDistance = 0;
           panStart = { x: e.clientX, y: e.clientY, panX, panY };
           viewport.style.cursor = 'grabbing';
           return;
@@ -2477,39 +2552,68 @@
 
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-        viewport.setPointerCapture(e.pointerId);
-        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
+        safeSetPointerCapture(e.pointerId);
+        const now = performance.now();
+        const isPen = e.pointerType === 'pen';
+        const isTouch = e.pointerType === 'touch';
 
-        if (activePointers.size >= 2) {
-          if (isDrawing) {
-            const wasPartialEraser = activeElement && activeElement.type === 'eraser';
-            isDrawing = false;
-            activeElement = null;
-            scheduleRender(false, wasPartialEraser);
+        // 1. 若是手指／手掌觸控（touch）：僅在有「兩根手指」時啟動雙指縮放，單手掌靠螢幕絕不干擾 Apple Pencil
+        if (isTouch) {
+          activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, updatedAt: now });
+
+          // 真正兩指縮放／雙指平移
+          if (activeTouchPointers.size >= 2) {
+            cancelCurrentStrokeIfAny();
+            isPanning = false;
+            panPointerId = null;
+            isDraggingMedia = false;
+            isResizingMedia = false;
+            isPinchZooming = true;
+            pinchLockUntilAllUp = true;
+
+            const pts = Array.from(activeTouchPointers.values());
+            const rect = canvas.getBoundingClientRect();
+            pinchStart = {
+              dist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+              zoom,
+              midX: (pts[0].x + pts[1].x) / 2 - rect.left,
+              midY: (pts[0].y + pts[1].y) / 2 - rect.top,
+              panX,
+              panY
+            };
+            return;
           }
-          isPanning = false;
-          isDraggingMedia = false;
-          isResizingMedia = false;
-          isPinchZooming = true;
-          pinchLockUntilAllUp = true;
 
-          const pts = Array.from(activePointers.values());
-          const rect = canvas.getBoundingClientRect();
-          pinchStart = {
-            dist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
-            zoom,
-            midX: (pts[0].x + pts[1].x) / 2 - rect.left,
-            midY: (pts[0].y + pts[1].y) / 2 - rect.top,
-            panX,
-            panY
-          };
-          return;
+          // 若 Apple Pencil 正在畫畫，或剛離筆 350ms 內，直接忽略單手掌靠上螢幕
+          if (activePenPointerId !== null || now < penCooldownUntil) {
+            return;
+          }
         }
 
-        if (pinchLockUntilAllUp || performance.now() < pinchCooldownUntil) return;
+        // 2. 若是 Apple Pencil（pen）下筆：擁有最高優先權，直接接管手掌的輕微誤觸
+        if (isPen) {
+          activePenPointerId = e.pointerId;
+          penCooldownUntil = now + 350;
 
-        if (currentTool === 'pan' || (stylusOnlyMode && e.pointerType === 'touch' && currentTool !== 'select')) {
+          // 若手掌剛剛先靠到螢幕並引起短距離單指平移，立刻中斷平移改由 Apple Pencil 繪圖
+          if (isPanning && panPointerId !== null && panMovedDistance < 24) {
+            isPanning = false;
+            panPointerId = null;
+          }
+          // 若手掌剛剛誤畫了一小點，直接捨棄並由 Apple Pencil 重新下筆
+          if (isDrawing && activeElement) {
+            cancelCurrentStrokeIfAny();
+            activePenPointerId = e.pointerId;
+          }
+        }
+
+        if (pinchLockUntilAllUp || now < pinchCooldownUntil) return;
+
+        // 抓手平移模式，或「僅觸控筆」模式下的手指單指拖曳平移
+        if (currentTool === 'pan' || (stylusOnlyMode && isTouch && currentTool !== 'select')) {
           isPanning = true;
+          panPointerId = e.pointerId;
+          panMovedDistance = 0;
           panStart = { x: e.clientX, y: e.clientY, panX, panY };
           viewport.style.cursor = 'grabbing';
           return;
@@ -2552,12 +2656,15 @@
           selectedMediaId = null;
           updateMediaControlsUI();
           isPanning = true;
+          panPointerId = e.pointerId;
+          panMovedDistance = 0;
           panStart = { x: e.clientX, y: e.clientY, panX, panY };
           scheduleRender(true, false);
           return;
         }
 
         if (currentTool === 'text') {
+          resetAllPointerStates();
           const text = await openInputModal('新增文字標註', '');
           if (text) {
             pushUndoSnapshot();
@@ -2621,17 +2728,17 @@
       });
 
       viewport.addEventListener('pointermove', (e) => {
-        if (currentTool === 'eraser') {
+        if (currentTool === 'eraser' && (e.pointerType === 'pen' || e.pointerType === 'mouse' || activePenPointerId === null)) {
           const rect = canvas.getBoundingClientRect();
           eraserCursorPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
         }
 
-        if (activePointers.has(e.pointerId)) {
-          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
+        if (e.pointerType === 'touch' && activeTouchPointers.has(e.pointerId)) {
+          activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, updatedAt: performance.now() });
         }
 
-        if (isPinchZooming && activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
+        if (isPinchZooming && activeTouchPointers.size >= 2) {
+          const pts = Array.from(activeTouchPointers.values());
           const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
           const rect = canvas.getBoundingClientRect();
           const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
@@ -2650,9 +2757,12 @@
           return;
         }
 
-        if (isPanning) {
-          panX = panStart.panX + (e.clientX - panStart.x);
-          panY = panStart.panY + (e.clientY - panStart.y);
+        if (isPanning && (panPointerId === null || e.pointerId === panPointerId)) {
+          const dx = e.clientX - panStart.x;
+          const dy = e.clientY - panStart.y;
+          panMovedDistance = Math.hypot(dx, dy);
+          panX = panStart.panX + dx;
+          panY = panStart.panY + dy;
           scheduleRender(true, true);
           return;
         }
@@ -2704,6 +2814,15 @@
           return;
         }
 
+        // 若目前由 Apple Pencil 主導繪圖，忽略其他手指／手掌的移動雜訊
+        if (activePenPointerId !== null && e.pointerId !== activePenPointerId) {
+          return;
+        }
+
+        if (e.pointerType === 'pen') {
+          penCooldownUntil = performance.now() + 350;
+        }
+
         const pt = getWorldPoint(e.clientX, e.clientY);
 
         if (currentTool === 'eraser' && eraserMode === 'stroke') {
@@ -2717,7 +2836,7 @@
         if (activeElement.type === 'pen' || activeElement.type === 'highlighter' || activeElement.type === 'eraser') {
           const pts = activeElement.points;
           const last = pts[pts.length - 1];
-          const minStep = Math.max(0.3, 2 / zoom);
+          const minStep = Math.max(0.25, 1.5 / zoom);
           if (Math.hypot(pt.x - last.x, pt.y - last.y) >= minStep) {
             const nextPt = { x: Math.round(pt.x * 100) / 100, y: Math.round(pt.y * 100) / 100 };
             pts.push(nextPt);
@@ -2734,16 +2853,25 @@
       });
 
       function endPointer(e) {
-        if (activePointers.has(e.pointerId)) activePointers.delete(e.pointerId);
+        if (!e || typeof e.pointerId !== 'number') return;
+        safeReleasePointerCapture(e.pointerId);
 
-        if (isPinchZooming && activePointers.size < 2) {
+        if (activeTouchPointers.has(e.pointerId)) {
+          activeTouchPointers.delete(e.pointerId);
+        }
+
+        if (isPinchZooming && activeTouchPointers.size < 2) {
           isPinchZooming = false;
           pinchCooldownUntil = performance.now() + 180;
         }
-        if (activePointers.size === 0) pinchLockUntilAllUp = false;
+        if (activeTouchPointers.size === 0) {
+          pinchLockUntilAllUp = false;
+        }
 
-        if (isPanning) {
+        if (isPanning && (panPointerId === null || e.pointerId === panPointerId)) {
           isPanning = false;
+          panPointerId = null;
+          panMovedDistance = 0;
           viewport.style.cursor = (currentTool === 'pan' || isSpacePressed) ? 'grab' : '';
         }
 
@@ -2754,7 +2882,16 @@
           scheduleLocalAutoSave();
         }
 
-        if (isDrawing) {
+        // 僅當放開的是正在書寫的那支筆（或無 pen 鎖定時的單指／滑鼠）才結束筆畫
+        const isCurrentDrawingPointer =
+          activePenPointerId === null || e.pointerId === activePenPointerId;
+
+        if (e.pointerId === activePenPointerId) {
+          activePenPointerId = null;
+          penCooldownUntil = performance.now() + 350;
+        }
+
+        if (isDrawing && isCurrentDrawingPointer) {
           isDrawing = false;
           if (activeElement) {
             pushUndoSnapshot();
@@ -2768,6 +2905,10 @@
 
       viewport.addEventListener('pointerup', endPointer);
       viewport.addEventListener('pointercancel', endPointer);
+      viewport.addEventListener('lostpointercapture', endPointer);
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      window.addEventListener('blur', resetAllPointerStates);
       viewport.addEventListener('pointerleave', () => {
         if (eraserCursorPos) {
           eraserCursorPos = null;
