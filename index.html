@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>方格紙筆記本（Google 雲端雙月分檔版）</title>
+  <!-- 最新版標記：獨立上傳/下載雙重確認、iPad 拍照匯入、Apple Pencil 防誤觸、30 分鐘自動同步 -->
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -102,9 +103,9 @@
 <body class="flex flex-col h-screen w-screen overflow-hidden">
 
   <!-- 頂部導覽與 Google 雲端操作列 -->
-  <header class="h-14 bg-white border-b border-slate-200 px-2.5 sm:px-3 flex items-center justify-between gap-2 shrink-0 z-30">
-    <!-- 左側：側邊欄切換、標題與目前雙月檔期 -->
-    <div class="flex items-center gap-2 min-w-0">
+  <header class="bg-white border-b border-slate-200 px-2.5 sm:px-3 py-1.5 sm:py-0 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5 shrink-0 z-30">
+    <!-- 左側：側邊欄切換、雲端「上傳／下載」獨立按鍵（遠離右側拍照鍵防誤觸）、標題與目前雙月檔期 -->
+    <div class="w-full sm:w-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button id="btn-toggle-sidebar" class="tool-btn" title="展開或收合頁面清單" aria-label="切換頁面清單">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -112,8 +113,31 @@
         </svg>
       </button>
 
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+      <!-- Google 雲端獨立「上傳」與「下載」按鍵（置於左上角，與拍照功能鍵徹底分開） -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-gdrive-upload" class="inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-wait text-white border border-blue-600 text-xs font-bold transition shadow-sm" title="上傳目前筆記至 Google 雲端硬碟（點擊後會跳出第二次確認視窗）">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span id="gdrive-upload-label">上傳</span>
+        </button>
+
+        <button id="btn-gdrive-download" class="inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 disabled:opacity-70 disabled:cursor-wait text-sky-700 border border-sky-200 text-xs font-bold transition shadow-xs" title="從 Google 雲端硬碟下載最新進度（點擊後會跳出第二次確認視窗）">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="gdrive-download-label">下載</span>
+        </button>
+      </div>
+
+      <div class="w-px h-6 bg-slate-200 mx-0.5 shrink-0"></div>
+
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+        <div class="hidden sm:flex w-8 h-8 rounded-xl bg-slate-900 text-white items-center justify-center shrink-0 shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
             <line x1="3" y1="9" x2="21" y2="9"></line>
@@ -122,9 +146,9 @@
             <line x1="15" y1="3" x2="15" y2="21"></line>
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-xs sm:text-sm font-bold text-slate-800 truncate">方格紙筆記本</h1>
+        <div class="min-w-0 ml-auto sm:ml-0 text-right sm:text-left">
+          <div class="flex items-center justify-end sm:justify-start gap-1.5">
+            <h1 class="hidden sm:block text-xs sm:text-sm font-bold text-slate-800 truncate">方格紙筆記本</h1>
             <button id="btn-open-archive-header" class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shrink-0 transition" title="點擊切換或閱覽歷史雙月檔案">
               <span id="header-archive-label">載入中...</span>
               <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -143,25 +167,8 @@
       </div>
     </div>
 
-    <!-- 右側：Google 雲端同步、匯入照片／PDF、匯出 PNG、縮放與設定 -->
-    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-      <!-- Google 雲端登入／手動上傳同步 -->
-      <button id="btn-gdrive-sync" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm" title="登入 Google 帳號並手動同步筆記至 Google 雲端硬碟">
-        <svg id="gdrive-sync-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-        </svg>
-        <span id="gdrive-sync-label">登入 Google 雲端</span>
-      </button>
-
-      <!-- 從 Google 雲端讀取目前檔案最新版本 -->
-      <button id="btn-gdrive-pull" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200" title="從 Google 雲端硬碟重新讀取目前檔案的最新進度" aria-label="從雲端讀取">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-      </button>
-
+    <!-- 右側：拍照、匯入照片／PDF、匯出 PNG、縮放與設定 -->
+    <div class="w-full sm:w-auto flex items-center justify-end sm:justify-start gap-1 sm:gap-1.5 pt-1 sm:pt-0 border-t border-slate-100 sm:border-t-0 shrink-0">
       <!-- 直接開啟相機拍照（iPad / 手機適用） -->
       <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer transition" title="直接開啟相機拍照並匯入筆記本（iPad / 手機適用）">
         <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -622,14 +629,23 @@
     </div>
   </div>
 
-  <!-- 自訂確認對話框 -->
-  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5 space-y-4">
-      <h3 id="confirm-modal-title" class="text-base font-bold text-slate-800">確認操作</h3>
-      <p id="confirm-modal-desc" class="text-sm text-slate-600 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">取消</button>
-        <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">確定</button>
+  <!-- 自訂確認對話框（支援一般確認與雲端上傳／下載詳細二次確認） -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 pt-5 pb-3 flex items-start gap-3 shrink-0">
+        <div id="confirm-modal-icon" class="hidden w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+        <div class="min-w-0 flex-1">
+          <h3 id="confirm-modal-title" class="text-base font-bold text-slate-800 leading-snug">確認操作</h3>
+          <p id="confirm-modal-subtitle" class="hidden text-xs text-slate-500 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="px-5 pb-4 overflow-y-auto space-y-3">
+        <p id="confirm-modal-desc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+        <div id="confirm-modal-details" class="hidden space-y-3 text-xs"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+        <button id="confirm-modal-cancel" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition">取消</button>
+        <button id="confirm-modal-ok" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm">確定</button>
       </div>
     </div>
   </div>
@@ -662,7 +678,7 @@
   </div>
 
   <!-- 輕量提示訊息 Toast -->
-  <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-200 z-50 whitespace-nowrap"></div>
+  <div id="toast" class="pointer-events-none fixed top-28 sm:top-16 left-1/2 -translate-x-1/2 max-w-[92vw] sm:max-w-lg text-center leading-relaxed bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg opacity-0 transition-opacity duration-200 z-[70]"></div>
 
   <!-- 應用程式主邏輯 -->
   <script>
@@ -671,7 +687,7 @@
 
       // =========================================================================
       // 本檔案可直接上傳至 GitHub 覆蓋 index.html。
-      // 上傳後打開網頁，點右上角「登入 Google 雲端」即可在設定視窗貼上用戶端 ID！
+      // 上傳後打開網頁，點左上角「上傳」或「下載」即可在設定視窗貼上用戶端 ID！
       // =========================================================================
       const DEFAULT_GOOGLE_CLIENT_ID = '';
       const DEFAULT_GDRIVE_FOLDER_ID = '';
@@ -890,6 +906,7 @@
       let googleDriveFileId = null;
       let googleDriveFolderId = null;
       let isSyncingCloud = false;
+      let cloudSyncDirection = null; // 'upload' | 'download' | null
       let hasUnsyncedChanges = false;
       let lastSyncAt = null;
       const AUTO_CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // 每 30 分鐘自動同步一次
@@ -934,9 +951,10 @@
       const dbStatusTextMobile = document.getElementById('db-status-text-mobile');
       const cloudStatusMobile = document.getElementById('cloud-status-mobile');
 
-      const btnGdriveSync = document.getElementById('btn-gdrive-sync');
-      const gdriveSyncLabel = document.getElementById('gdrive-sync-label');
-      const btnGdrivePull = document.getElementById('btn-gdrive-pull');
+      const btnGdriveUpload = document.getElementById('btn-gdrive-upload');
+      const gdriveUploadLabel = document.getElementById('gdrive-upload-label');
+      const btnGdriveDownload = document.getElementById('btn-gdrive-download');
+      const gdriveDownloadLabel = document.getElementById('gdrive-download-label');
       const btnGdriveSignout = document.getElementById('btn-gdrive-signout');
 
       const settingsModal = document.getElementById('settings-modal');
@@ -1028,25 +1046,38 @@
         }
 
         if (isSyncingCloud) {
-          btnGdriveSync.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-slate-700 text-white text-xs font-bold transition shadow-sm opacity-90 cursor-wait';
-          gdriveSyncLabel.textContent = '雲端同步中...';
-          cloudStatusMobile.textContent = 'Google 雲端同步中...';
+          btnGdriveUpload.disabled = true;
+          btnGdriveDownload.disabled = true;
+          if (cloudSyncDirection === 'upload') {
+            btnGdriveUpload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-slate-700 text-white border border-slate-700 text-xs font-bold transition shadow-sm opacity-90 cursor-wait';
+            gdriveUploadLabel.textContent = '上傳中...';
+            gdriveDownloadLabel.textContent = '下載';
+            cloudStatusMobile.textContent = '正在上傳至雲端...';
+          } else {
+            btnGdriveDownload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-slate-200 text-slate-600 border border-slate-300 text-xs font-bold transition shadow-xs opacity-90 cursor-wait';
+            gdriveUploadLabel.textContent = '上傳';
+            gdriveDownloadLabel.textContent = '下載中...';
+            cloudStatusMobile.textContent = '正在從雲端下載...';
+          }
           return;
         }
 
+        btnGdriveUpload.disabled = false;
+        btnGdriveDownload.disabled = false;
+        gdriveUploadLabel.textContent = '上傳';
+        gdriveDownloadLabel.textContent = '下載';
+        btnGdriveDownload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 disabled:opacity-70 disabled:cursor-wait text-sky-700 border border-sky-200 text-xs font-bold transition shadow-xs';
+
         if (!isGoogleSignedIn()) {
-          btnGdriveSync.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm';
-          gdriveSyncLabel.textContent = '登入 Google 雲端';
+          btnGdriveUpload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-wait text-white border border-blue-600 text-xs font-bold transition shadow-sm';
           btnGdriveSignout.classList.add('hidden');
-          cloudStatusMobile.textContent = lastSyncAt ? `上次同步 ${formatClock(lastSyncAt)}` : '尚未登入 Google 雲端';
+          cloudStatusMobile.textContent = lastSyncAt ? `上次同步 ${formatClock(lastSyncAt)}` : '尚未登入雲端（點左上上傳/下載）';
         } else if (hasUnsyncedChanges) {
-          btnGdriveSync.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm animate-pulse';
-          gdriveSyncLabel.textContent = '按此同步至雲端';
+          btnGdriveUpload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-70 disabled:cursor-wait text-white border border-amber-500 text-xs font-bold transition shadow-sm animate-pulse';
           btnGdriveSignout.classList.remove('hidden');
-          cloudStatusMobile.textContent = '有未同步修改';
+          cloudStatusMobile.textContent = '有未上傳修改';
         } else {
-          btnGdriveSync.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm';
-          gdriveSyncLabel.textContent = '已同步至雲端';
+          btnGdriveUpload.className = 'inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 disabled:cursor-wait text-white border border-emerald-600 text-xs font-bold transition shadow-sm';
           btnGdriveSignout.classList.remove('hidden');
           cloudStatusMobile.textContent = lastSyncAt ? `雲端已同步 ${formatClock(lastSyncAt)}` : '已連線 Google 雲端';
         }
@@ -1110,31 +1141,86 @@
         });
       }
 
-      function openConfirmModal(title, desc, okText = '確定', okColorClass = 'bg-rose-600 hover:bg-rose-700') {
+      let activeConfirmModalCleanup = null;
+      function openConfirmModal(title, desc, okText = '確定', okColorClass = 'bg-rose-600 hover:bg-rose-700', options = {}) {
+        if (activeConfirmModalCleanup) {
+          activeConfirmModalCleanup(false);
+        }
         return new Promise((resolve) => {
           const modal = document.getElementById('confirm-modal');
           const titleEl = document.getElementById('confirm-modal-title');
+          const subtitleEl = document.getElementById('confirm-modal-subtitle');
+          const iconEl = document.getElementById('confirm-modal-icon');
           const descEl = document.getElementById('confirm-modal-desc');
+          const detailsEl = document.getElementById('confirm-modal-details');
           const btnCancel = document.getElementById('confirm-modal-cancel');
           const btnOk = document.getElementById('confirm-modal-ok');
 
           titleEl.textContent = title;
-          descEl.textContent = desc;
+          if (options.subtitle) {
+            subtitleEl.textContent = options.subtitle;
+            subtitleEl.classList.remove('hidden');
+          } else {
+            subtitleEl.textContent = '';
+            subtitleEl.classList.add('hidden');
+          }
+
+          if (options.iconHtml) {
+            iconEl.innerHTML = options.iconHtml;
+            iconEl.className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${options.iconBgClass || 'bg-blue-50 text-blue-600'}`;
+          } else {
+            iconEl.innerHTML = '';
+            iconEl.className = 'hidden';
+          }
+
+          if (desc) {
+            descEl.textContent = desc;
+            descEl.classList.remove('hidden');
+          } else {
+            descEl.textContent = '';
+            descEl.classList.add('hidden');
+          }
+
+          if (options.detailsHtml) {
+            detailsEl.innerHTML = options.detailsHtml;
+            detailsEl.classList.remove('hidden');
+          } else {
+            detailsEl.innerHTML = '';
+            detailsEl.classList.add('hidden');
+          }
+
+          btnCancel.textContent = options.cancelText || '取消';
           btnOk.textContent = okText;
-          btnOk.className = `px-4 py-2 rounded-xl ${okColorClass} text-white text-xs font-semibold transition`;
+          btnOk.className = `px-4 py-2.5 rounded-xl ${okColorClass} text-white text-xs font-bold transition shadow-sm`;
           modal.classList.remove('hidden');
 
           const cleanup = (val) => {
+            if (activeConfirmModalCleanup === cleanup) {
+              activeConfirmModalCleanup = null;
+            }
             modal.classList.add('hidden');
             btnCancel.removeEventListener('click', onCancel);
             btnOk.removeEventListener('click', onOk);
+            document.removeEventListener('keydown', onKeyDown);
             resolve(val);
           };
+          activeConfirmModalCleanup = cleanup;
+
           const onCancel = () => cleanup(false);
-          const onOk = () => cleanup(true);
+          const onOk = () => {
+            cleanup(true);
+            // 同步於點擊事件中執行回呼，避免 iPad Safari 阻擋 Google 登入彈出視窗
+            if (typeof options.onConfirm === 'function') {
+              options.onConfirm();
+            }
+          };
+          const onKeyDown = (e) => {
+            if (e.key === 'Escape') onCancel();
+          };
 
           btnCancel.addEventListener('click', onCancel);
           btnOk.addEventListener('click', onOk);
+          document.addEventListener('keydown', onKeyDown);
         });
       }
 
@@ -1181,8 +1267,45 @@
         } catch (_) {}
       }
 
+      let cachedTokenClient = null;
+      let cachedTokenClientId = '';
+      let pendingOAuthSettlement = null;
+
+      // 偵測是否處於 Gemini 預覽 iframe（blob: / *.scf.usercontent.goog）或本機 file:// 等 Google 禁止 OAuth 的環境
+      function isUnsupportedOAuthOrigin() {
+        const protocol = window.location.protocol || '';
+        const hostname = window.location.hostname || '';
+        const origin = window.location.origin || '';
+        return (
+          protocol === 'blob:' ||
+          protocol === 'file:' ||
+          !origin ||
+          origin === 'null' ||
+          hostname.endsWith('.scf.usercontent.goog')
+        );
+      }
+
+      // 建立預期內（非程式錯誤）的 OAuth 錯誤物件，避免將使用者關窗或預覽限制誤印為 console.error
+      function createExpectedOAuthError(code, message) {
+        const err = new Error(message);
+        err.code = code;
+        err.isExpectedOAuthError = true;
+        return err;
+      }
+
+      function settlePendingOAuth(fn) {
+        if (!pendingOAuthSettlement) return;
+        const settlement = pendingOAuthSettlement;
+        pendingOAuthSettlement = null;
+        fn(settlement);
+      }
+
       function openSettingsModal() {
-        currentOriginDisplay.textContent = window.location.origin || '(本機檔案)';
+        if (isUnsupportedOAuthOrigin()) {
+          currentOriginDisplay.textContent = `${window.location.origin || '(本機檔案)'}（預覽環境不支援 Google 登入，請改用 https://un1001.github.io/NOTEBOOK/）`;
+        } else {
+          currentOriginDisplay.textContent = window.location.origin || '(本機檔案)';
+        }
         inputGoogleClientId.value = googleClientId;
         inputGdriveFolderId.value = googleDriveCustomFolderId;
         checkboxAutoBiMonthly.checked = autoBiMonthlyEnabled;
@@ -1203,37 +1326,78 @@
         return new Promise((resolve, reject) => {
           if (!googleClientId) {
             openSettingsModal();
-            reject(new Error('尚未填入 Google OAuth 用戶端 ID'));
+            reject(createExpectedOAuthError('missing_client_id', '尚未填入 Google OAuth 用戶端 ID'));
+            return;
+          }
+          if (isUnsupportedOAuthOrigin()) {
+            reject(createExpectedOAuthError(
+              'unsupported_origin',
+              '目前位於預覽或本機暫存網址，Google 安全機制不允許在此登入雲端。請上傳至 GitHub 後開啟 un1001.github.io/NOTEBOOK/ 使用！'
+            ));
             return;
           }
           if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-            reject(new Error('Google 登入模組尚未載入完成，請確認網路連線後重試'));
+            reject(createExpectedOAuthError('gis_not_loaded', 'Google 登入模組尚未載入完成，請確認網路連線後重試'));
             return;
           }
 
+          // 若先前仍有未完成的登入請求，先安全結束避免 Promise 懸掛
+          settlePendingOAuth((s) => s.reject(createExpectedOAuthError('superseded', '已重新啟動 Google 登入')));
+          pendingOAuthSettlement = { resolve, reject };
+
           try {
-            const client = window.google.accounts.oauth2.initTokenClient({
-              client_id: googleClientId,
-              scope: GDRIVE_SCOPE,
-              callback: (resp) => {
-                if (resp.error) {
-                  reject(new Error(resp.error_description || resp.error));
-                  return;
+            if (!cachedTokenClient || cachedTokenClientId !== googleClientId) {
+              cachedTokenClientId = googleClientId;
+              cachedTokenClient = window.google.accounts.oauth2.initTokenClient({
+                client_id: googleClientId,
+                scope: GDRIVE_SCOPE,
+                callback: (resp) => {
+                  if (!resp || resp.error) {
+                    const errCode = resp?.error || 'oauth_error';
+                    const isBenign =
+                      errCode === 'access_denied' ||
+                      errCode === 'popup_closed_by_user' ||
+                      errCode === 'interaction_required';
+                    const msg = errCode === 'access_denied'
+                      ? '已取消 Google 雲端授權，請再試一次並勾選允許存取 Google 雲端硬碟。'
+                      : (resp?.error_description || resp?.error || 'Google 登入失敗');
+                    const errObj = isBenign ? createExpectedOAuthError(errCode, msg) : new Error(msg);
+                    settlePendingOAuth((s) => s.reject(errObj));
+                    return;
+                  }
+                  googleAccessToken = resp.access_token;
+                  const expiresInSec = Number(resp.expires_in) || 3500;
+                  googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
+                  saveGoogleTokenToStorage(googleAccessToken, googleTokenExpiresAt);
+                  updateStatusUI();
+                  settlePendingOAuth((s) => s.resolve(googleAccessToken));
+                },
+                error_callback: (err) => {
+                  const errType = err?.type || '';
+                  if (errType === 'popup_closed' || err?.message === 'Popup window closed') {
+                    settlePendingOAuth((s) => s.reject(createExpectedOAuthError(
+                      'popup_closed',
+                      'Google 登入視窗已關閉（可能已取消登入，或遭瀏覽器阻擋）。請確認是在 GitHub 正式網址操作後再試一次。'
+                    )));
+                    return;
+                  }
+                  if (errType === 'popup_failed_to_open') {
+                    settlePendingOAuth((s) => s.reject(createExpectedOAuthError(
+                      'popup_failed_to_open',
+                      '瀏覽器阻擋了 Google 登入彈出視窗，請允許彈出視窗，或改用 Safari 瀏覽器直接開啟。'
+                    )));
+                    return;
+                  }
+                  settlePendingOAuth((s) => s.reject(createExpectedOAuthError(
+                    errType || 'oauth_error',
+                    err?.message || '已取消 Google 登入或彈出視窗被封鎖'
+                  )));
                 }
-                googleAccessToken = resp.access_token;
-                const expiresInSec = Number(resp.expires_in) || 3500;
-                googleTokenExpiresAt = Date.now() + expiresInSec * 1000;
-                saveGoogleTokenToStorage(googleAccessToken, googleTokenExpiresAt);
-                updateStatusUI();
-                resolve(googleAccessToken);
-              },
-              error_callback: (err) => {
-                reject(new Error(err?.message || '已取消 Google 登入或彈出視窗被封鎖'));
-              }
-            });
-            client.requestAccessToken({ prompt: promptMode });
+              });
+            }
+            cachedTokenClient.requestAccessToken({ prompt: promptMode });
           } catch (err) {
-            reject(err);
+            settlePendingOAuth((s) => s.reject(err));
           }
         });
       }
@@ -1438,6 +1602,7 @@
         if (silent && !isGoogleSignedIn()) return;
 
         isSyncingCloud = true;
+        cloudSyncDirection = 'upload';
         updateStatusUI();
 
         try {
@@ -1520,10 +1685,17 @@
             showToast(`已同步至「WORK / 筆記本」（共 ${pages.length} 頁）`, 3200);
           }
         } catch (err) {
-          console.error('Google 雲端上傳失敗:', err);
-          if (!silent) showToast(err.message || '同步失敗，請檢查設定', 3800);
+          if (err?.isExpectedOAuthError) {
+            if (!silent && err.code !== 'superseded') {
+              showToast(err.message || '已取消 Google 登入', 5000);
+            }
+          } else {
+            console.error('Google 雲端上傳失敗:', err);
+            if (!silent) showToast(err.message || '同步失敗，請檢查設定', 4200);
+          }
         } finally {
           isSyncingCloud = false;
+          cloudSyncDirection = null;
           updateStatusUI();
         }
       }
@@ -1548,6 +1720,7 @@
         }
 
         isSyncingCloud = true;
+        cloudSyncDirection = 'download';
         updateStatusUI();
 
         try {
@@ -1587,10 +1760,17 @@
           await applyBackupPayload(parsed, targetName, fileId);
           showToast(`已從雲端載入「${formatCloudFileDisplayName(targetName)}」（共 ${pages.length} 頁）`, 3000);
         } catch (err) {
-          console.error('Google 雲端讀取失敗:', err);
-          if (!silent) showToast(err.message || '讀取雲端筆記失敗', 3800);
+          if (err?.isExpectedOAuthError) {
+            if (!silent && err.code !== 'superseded') {
+              showToast(err.message || '已取消 Google 登入', 5000);
+            }
+          } else {
+            console.error('Google 雲端讀取失敗:', err);
+            if (!silent) showToast(err.message || '讀取雲端筆記失敗', 4200);
+          }
         } finally {
           isSyncingCloud = false;
+          cloudSyncDirection = null;
           updateStatusUI();
         }
       }
@@ -1653,7 +1833,9 @@
                 await ensureCloudNotebookFolder(token);
                 await refreshArchiveModalList();
               } catch (err) {
-                showToast(err.message || '登入失敗');
+                if (err?.code !== 'superseded') {
+                  showToast(err.message || '登入失敗', 5000);
+                }
               }
             });
           }
@@ -1666,7 +1848,7 @@
           if (files.length === 0) {
             archiveFileListEl.innerHTML = `
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-center">
-                目前 Google 雲端硬碟尚無任何筆記檔案，畫完後按右上角「同步至雲端」即會自動建立本期檔案。
+                目前 Google 雲端硬碟尚無任何筆記檔案，畫完後按左上角「上傳」即會自動建立本期檔案。
               </div>
             `;
             return;
@@ -1709,9 +1891,9 @@
               </button>
             `;
 
-            itemEl.querySelector('.btn-open-cloud-file').addEventListener('click', async () => {
+            itemEl.querySelector('.btn-open-cloud-file').addEventListener('click', () => {
               closeArchiveModal();
-              await downloadFromGoogleDrive(true, f.name, f.id);
+              confirmAndDownloadFromCloud(f.name, f.id);
             });
 
             archiveFileListEl.appendChild(itemEl);
@@ -3417,48 +3599,164 @@
       }
 
       // ==================== 16. 事件監聽綁定 ====================
-      btnGdriveSync.addEventListener('click', async () => {
+      function getLocalNotebookSummary() {
+        syncCurrentPageObject();
+        let strokeCount = 0;
+        let mediaCount = 0;
+        for (const p of pages) {
+          if (Array.isArray(p.elements)) {
+            strokeCount += p.elements.filter((el) => el && el.type !== 'eraser').length;
+          }
+          if (Array.isArray(p.mediaItems)) {
+            mediaCount += p.mediaItems.length;
+          }
+        }
+        return { pageCount: pages.length, strokeCount, mediaCount };
+      }
+
+      function getTargetFolderDisplayText() {
+        const customId = extractFolderId(googleDriveCustomFolderId);
+        if (customId) {
+          const shortId = customId.length > 20 ? `${customId.slice(0, 12)}…${customId.slice(-4)}` : customId;
+          return `你指定的自訂資料夾（ID：${shortId}）`;
+        }
+        return TARGET_FOLDER_DISPLAY;
+      }
+
+      function confirmAndUploadToCloud() {
+        if (isSyncingCloud) return;
         if (!googleClientId) {
           openSettingsModal();
           showToast('請先在上方貼上 Google 用戶端 ID 並按儲存設定', 3600);
           return;
         }
-        if (!isGoogleSignedIn()) {
-          try {
-            await requestGoogleAccessToken('consent');
-            const token = googleAccessToken;
-            showToast('正在定位「work Folder / WORK / 筆記本」資料夾...');
-            const folderId = await ensureCloudNotebookFolder(token);
-            const existing = await findCloudBackupFile(token, activeCloudFileName, folderId);
-            if (existing) {
-              if (autoPullOnOpen && !hasUnsyncedChanges) {
-                await downloadFromGoogleDrive(false, existing.name, existing.id);
-                return;
-              }
-              const loadNow = await openConfirmModal(
-                '已登入 Google 雲端',
-                `偵測到雲端已有「${formatCloudFileDisplayName(activeCloudFileName)}」的筆記紀錄！要立即從雲端載入嗎？（選「取消」則保留目前畫面，之後再上傳）`,
-                '立即載入',
-                'bg-blue-600 hover:bg-blue-700'
-              );
-              if (loadNow) {
-                await downloadFromGoogleDrive(false, existing.name, existing.id);
-                return;
-              }
+
+        const summary = getLocalNotebookSummary();
+        const displayName = formatCloudFileDisplayName(activeCloudFileName);
+        const folderDisplay = getTargetFolderDisplayText();
+        const signedIn = isGoogleSignedIn();
+        const syncStatusText = hasUnsyncedChanges
+          ? '<span class="font-bold text-amber-700">⚠️ 有尚未上傳的修改</span>'
+          : '<span class="font-semibold text-emerald-700">目前與上次上傳紀錄相同</span>';
+        const lastSyncText = lastSyncAt ? formatDateTimeShort(lastSyncAt) : '尚未同步過';
+        const previewOriginNoteHtml = isUnsupportedOAuthOrigin()
+          ? '<li class="text-rose-700 font-bold">目前偵測到你在「預覽視窗／本機暫存網址」測試，Google 不允許在此登入雲端；請上傳至 GitHub 後開啟 un1001.github.io/NOTEBOOK/ 使用。</li>'
+          : '';
+        const loginNoteHtml = signedIn
+          ? ''
+          : (previewOriginNoteHtml || '<li class="text-blue-700 font-semibold">目前尚未登入 Google 帳號，按「確定上傳」後會先跳出 Google 登入視窗，登入完成即自動開始上傳。</li>');
+
+        const detailsHtml = `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-slate-700">
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">操作方向</span><span class="font-bold text-blue-700 text-right">本機畫面 ➜ Google 雲端硬碟</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">目標檔期</span><span class="font-bold text-slate-800 text-right">${escapeHtml(displayName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">雲端檔名</span><span class="font-mono text-[11px] text-slate-700 text-right break-all">${escapeHtml(activeCloudFileName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">儲存資料夾</span><span class="font-medium text-slate-700 text-right">${escapeHtml(folderDisplay)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">目前本機內容</span><span class="font-bold text-slate-800 text-right">共 ${summary.pageCount} 頁（${summary.strokeCount} 筆跡・${summary.mediaCount} 底圖）</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">本機狀態</span><span class="text-right">${syncStatusText}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">上次同步時間</span><span class="text-slate-600 text-right">${escapeHtml(lastSyncText)}</span></div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1.5 text-amber-900">
+            <div class="font-bold text-amber-800">⚠️ 請再確認一次（上傳詳細說明）</div>
+            <ul class="list-disc pl-4 space-y-1 leading-relaxed text-[11px]">
+              <li>確定後，系統會以<strong>這台裝置目前看到的內容</strong>上傳，並<strong>覆蓋 Google 雲端硬碟上的同名檔案</strong>。</li>
+              <li>若你剛剛在另一台裝置（如 iPad 或電腦）有畫新內容且尚未下載到這台裝置，<strong>直接上傳會蓋掉另一台裝置的新筆記！</strong></li>
+              <li>如果不確定哪一邊是最新的，請先按「取消」，改按左上角「下載」確認或至 Google 雲端硬碟「管理版本」還原。</li>
+              ${loginNoteHtml}
+            </ul>
+          </div>
+        `;
+
+        openConfirmModal(
+          '確定要「上傳」至 Google 雲端嗎？',
+          '',
+          '確定上傳並覆蓋雲端',
+          hasUnsyncedChanges ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700',
+          {
+            subtitle: '第二次安全確認・避免誤覆蓋其他裝置的新進度',
+            iconHtml: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>',
+            iconBgClass: hasUnsyncedChanges ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700',
+            detailsHtml,
+            cancelText: '取消（先不上傳）',
+            onConfirm: () => {
+              uploadToGoogleDrive();
             }
-            showToast('已連線並鎖定「work Folder / WORK / 筆記本」資料夾！', 3400);
-          } catch (err) {
-            console.error('Google 登入失敗:', err);
-            showToast(err.message || 'Google 登入失敗，請稍後再試', 3600);
           }
+        );
+      }
+
+      function confirmAndDownloadFromCloud(specificFileName = null, specificFileId = null) {
+        if (isSyncingCloud) return;
+        if (!googleClientId) {
+          openSettingsModal();
+          showToast('請先在上方貼上 Google 用戶端 ID 並按儲存設定', 3600);
           return;
         }
-        await uploadToGoogleDrive();
-      });
 
-      btnGdrivePull.addEventListener('click', async () => {
-        await downloadFromGoogleDrive(true);
-      });
+        const targetName = specificFileName || activeCloudFileName;
+        const summary = getLocalNotebookSummary();
+        const displayName = formatCloudFileDisplayName(targetName);
+        const folderDisplay = getTargetFolderDisplayText();
+        const signedIn = isGoogleSignedIn();
+        const syncStatusText = hasUnsyncedChanges
+          ? '<span class="font-bold text-rose-600">⚠️ 有未上傳修改（下載後會遺失！）</span>'
+          : '<span class="font-semibold text-emerald-700">目前無未上傳的修改</span>';
+        const lastSyncText = lastSyncAt ? formatDateTimeShort(lastSyncAt) : '尚未同步過';
+        const previewOriginNoteHtml = isUnsupportedOAuthOrigin()
+          ? '<li class="text-rose-700 font-bold">目前偵測到你在「預覽視窗／本機暫存網址」測試，Google 不允許在此登入雲端；請上傳至 GitHub 後開啟 un1001.github.io/NOTEBOOK/ 使用。</li>'
+          : '';
+        const loginNoteHtml = signedIn
+          ? ''
+          : (previewOriginNoteHtml || '<li class="text-blue-700 font-semibold">目前尚未登入 Google 帳號，按「確定下載」後會先跳出 Google 登入視窗，登入完成即自動開始下載。</li>');
+
+        const warningBoxClass = hasUnsyncedChanges
+          ? 'bg-rose-50 border-rose-300 text-rose-900'
+          : 'bg-sky-50 border-sky-200 text-sky-900';
+        const warningTitleClass = hasUnsyncedChanges ? 'text-rose-700' : 'text-sky-800';
+        const warningTitle = hasUnsyncedChanges
+          ? '🚨 注意！這台裝置還有未上傳的修改'
+          : '⚠️ 請再確認一次（下載詳細說明）';
+
+        const detailsHtml = `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-slate-700">
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">操作方向</span><span class="font-bold text-sky-700 text-right">Google 雲端硬碟 ➜ 覆蓋本機畫面</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">讀取檔期</span><span class="font-bold text-slate-800 text-right">${escapeHtml(displayName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">雲端檔名</span><span class="font-mono text-[11px] text-slate-700 text-right break-all">${escapeHtml(targetName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">來源資料夾</span><span class="font-medium text-slate-700 text-right">${escapeHtml(folderDisplay)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">目前本機內容</span><span class="font-bold text-slate-800 text-right">共 ${summary.pageCount} 頁（${summary.strokeCount} 筆跡・${summary.mediaCount} 底圖）</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">本機狀態</span><span class="text-right">${syncStatusText}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">上次同步時間</span><span class="text-slate-600 text-right">${escapeHtml(lastSyncText)}</span></div>
+          </div>
+          <div class="rounded-xl border p-3 space-y-1.5 ${warningBoxClass}">
+            <div class="font-bold ${warningTitleClass}">${warningTitle}</div>
+            <ul class="list-disc pl-4 space-y-1 leading-relaxed text-[11px]">
+              <li>確定後，系統會從 Google 雲端讀取「<strong>${escapeHtml(displayName)}</strong>」，並<strong>完全覆蓋目前這台裝置上的所有頁面、筆跡與圖片／PDF 底圖</strong>。</li>
+              <li>${hasUnsyncedChanges ? '<strong>你目前的未上傳修改將會直接被覆蓋遺失，無法復原！</strong>建議先按「取消」，先點左上角「上傳」備份後再下載。' : '如果雲端尚未建立此檔期的檔案，不會覆蓋你目前的畫面，請放心。'}</li>
+              ${loginNoteHtml}
+            </ul>
+          </div>
+        `;
+
+        openConfirmModal(
+          '確定要從雲端「下載」嗎？',
+          '',
+          hasUnsyncedChanges ? '仍要下載並覆蓋本機' : '確定下載並覆蓋本機',
+          hasUnsyncedChanges ? 'bg-rose-600 hover:bg-rose-700' : 'bg-sky-600 hover:bg-sky-700',
+          {
+            subtitle: '第二次安全確認・避免誤覆蓋本機尚未上傳的筆跡',
+            iconHtml: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+            iconBgClass: hasUnsyncedChanges ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700',
+            detailsHtml,
+            cancelText: '取消（保留本機）',
+            onConfirm: () => {
+              downloadFromGoogleDrive(false, specificFileName, specificFileId);
+            }
+          }
+        );
+      }
+
+      btnGdriveUpload.addEventListener('click', confirmAndUploadToCloud);
+      btnGdriveDownload.addEventListener('click', () => confirmAndDownloadFromCloud());
 
       document.getElementById('btn-open-archive-header').addEventListener('click', openArchiveModal);
       document.getElementById('btn-open-archive-sidebar').addEventListener('click', openArchiveModal);
@@ -3534,7 +3832,7 @@
         closeSettingsModal();
         updateStatusUI();
         if (val && !isGoogleSignedIn()) {
-          showToast('已儲存用戶端 ID！請再點右上角「登入 Google 雲端」即可同步', 3600);
+          showToast('已儲存用戶端 ID！請再點左上角「上傳」或「下載」連線雲端', 3600);
         } else {
           showToast('已儲存設定！');
         }
@@ -3545,6 +3843,8 @@
           window.google.accounts.oauth2.revoke(googleAccessToken, () => {});
         }
         clearGoogleTokenFromStorage();
+        cachedTokenClient = null;
+        cachedTokenClientId = '';
         googleDriveFileId = null;
         googleDriveFolderId = null;
         try { localStorage.removeItem('grid_notebook_has_logged_in'); } catch (_) {}
@@ -3751,7 +4051,7 @@
         if (isGoogleSignedIn()) {
           await downloadFromGoogleDrive(true, null, null, { silent: true });
         } else if (localStorage.getItem('grid_notebook_has_logged_in') === 'true') {
-          showToast('點右上角「登入 Google 雲端」即可自動下載最新紀錄', 3400);
+          showToast('點左上角「下載」或「上傳」登入 Google 雲端即可同步紀錄', 3400);
         }
       }
 
